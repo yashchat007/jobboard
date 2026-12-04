@@ -9,30 +9,45 @@
 
 :root {
   color-scheme: dark;
+  /* Deep ink canvas (jobboard shell; not from dashersw demo) */
   --base: #0b0f14;
-  --panel: #141a22;
-  --surface: #1c2430;
-  --raised: #1c2430;
-  --foreground: #f4f1ea;
-  --muted: #8b93a0;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.1);
-  --hover: rgba(255, 255, 255, 0.06);
-  --accent: #f5a524;
-  --accent-hover: #e0951a;
-  --accent-link: #f5a524;
-  --accent-on: #0b0f14;
-  --accent-tint: rgba(245, 165, 36, 0.14);
-  --accent-tint-strong: rgba(245, 165, 36, 0.22);
-  --frost-fallback: #1c2430;
-  --frost-fill: rgba(28, 36, 48, 0.55);
-  --frost-shell-fallback: #141a22;
-  --frost-shell-fill: rgba(20, 26, 34, 0.55);
-  --glass-rim: rgba(255, 255, 255, 0.08);
-  --glass-edge-highlight: rgba(255, 255, 255, 0.1);
-  --shadow-diffuse: 0 8px 32px rgba(0, 0, 0, 0.45),
-    0 1px 2px rgba(0, 0, 0, 0.35);
+  /* White-alpha glass surfaces (dashersw/liquid-glass-js controls.css:9,11,129) */
+  --glass-fill: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-hover: rgba(255, 255, 255, 0.3);
+  --panel: var(--glass-fill);
+  --surface: var(--glass-fill);
+  --raised: var(--glass-fill);
+  /* dashersw liquid-glass-js glass.css:50 */
+  --foreground: #ffffff;
+  /* controls.css greys #666–#222; #888 derived for AA on --base (see PALETTE.md) */
+  --muted: #888888;
+  --border: var(--glass-border);
+  --border-strong: var(--glass-border);
+  --hover: var(--glass-hover);
+  /* controls.css:17,140,149 — sole UI accent */
+  --accent: #007aff;
+  --accent-hover: #0066d6;
+  --accent-link: #007aff;
+  --accent-on: #ffffff;
+  --accent-tint: rgba(0, 122, 255, 0.14);
+  --accent-tint-strong: rgba(0, 122, 255, 0.22);
+  --frost-fallback: var(--glass-fill);
+  --frost-fill: var(--glass-fill);
+  --frost-shell-fallback: var(--glass-fill);
+  --frost-shell-fill: var(--glass-fill);
+  --glass-rim: var(--glass-border);
+  --glass-edge-highlight: rgba(255, 255, 255, 0.45);
+  /* container.js:170 */
+  --shadow-diffuse: 0 25px 50px rgba(0, 0, 0, 0.25);
   --radius-card: 14px;
+  /* @liquidglassjs/core theming (glass.css defaults) */
+  --glass-paper: #ffffff;
+  --glass-ink: #000000;
+  --glass-backdrop: transparent;
+  /* Demo gradient colours — blobs only (styles.css:35) */
+  --blob-coral: #ff6b6b;
+  --blob-teal: #4ecdc4;
 }
 
 @layer base {
@@ -166,7 +181,7 @@
     height: 700px;
     left: max(6%, 0.25rem);
     top: 10%;
-    background: rgba(245, 165, 36, 0.12);
+    background: color-mix(in srgb, var(--blob-coral) 14%, transparent);
   }
 
   /* Filter toolbar band */
@@ -175,7 +190,7 @@
     height: 640px;
     left: 32%;
     top: 22%;
-    background: rgba(42, 58, 85, 0.3);
+    background: color-mix(in srgb, var(--blob-teal) 14%, transparent);
   }
 
   /* Role card grid, lower right */
@@ -184,7 +199,11 @@
     height: 680px;
     right: 2%;
     bottom: 6%;
-    background: rgba(42, 58, 85, 0.28);
+    background: linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--blob-coral) 12%, transparent),
+      color-mix(in srgb, var(--blob-teal) 12%, transparent)
+    );
   }
 
   @media (min-width: 768px) {
@@ -237,18 +256,21 @@
     background: var(--frost-shell-fallback);
   }
 
+  /* controls.css:9-23 fallback: blur(20px) + 1px white 20% border */
   @supports (
     (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
   ) {
     .glass-panel,
     .frosted-glass {
       background: var(--frost-fill);
+      border: 1px solid var(--glass-border);
       -webkit-backdrop-filter: blur(20px) saturate(140%);
       backdrop-filter: blur(20px) saturate(140%);
     }
 
     .frosted-glass-shell {
       background: var(--frost-shell-fill);
+      border: 1px solid var(--glass-border);
       -webkit-backdrop-filter: blur(20px) saturate(140%);
       backdrop-filter: blur(20px) saturate(140%);
     }
@@ -265,7 +287,7 @@
     height: 9rem;
     background: radial-gradient(
       ellipse 80% 70% at 50% -30%,
-      rgba(245, 165, 36, 0.07),
+      color-mix(in srgb, var(--blob-teal) 8%, transparent),
       transparent 70%
     );
     filter: blur(20px);
@@ -274,17 +296,21 @@
   .pill-control {
     height: 2.25rem;
     border-radius: 9999px;
-    border: 1px solid var(--border);
-    background: rgba(28, 36, 48, 0.85);
+    border: 1px solid var(--glass-border);
+    background: var(--glass-fill);
     padding-inline: 0.75rem;
     font-size: 0.75rem;
     color: var(--foreground);
-    box-shadow: inset 0 1px 0 var(--glass-edge-highlight);
+    box-shadow: inset 1px 1px 0 var(--glass-edge-highlight);
+  }
+
+  .pill-control:hover {
+    background: var(--glass-hover);
   }
 
   .pill-control:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(245, 165, 36, 0.45);
+    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.45);
   }
 
   .kpi-card-accent {
