@@ -11,6 +11,7 @@ export const COMPANY_BRAND_DOMAINS: Record<string, string> = {
   "Goldman Sachs": "goldmansachs.com",
   Rubrik: "rubrik.com",
   Cisco: "cisco.com",
+  "Bain & Company": "bain.com",
   Meta: "meta.com",
   Microsoft: "microsoft.com",
   Apple: "apple.com",

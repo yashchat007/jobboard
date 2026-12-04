@@ -189,8 +189,8 @@ def job_key(job: dict[str, Any]) -> str:
     )
 
 
-def fetch_json(url: str) -> Any:
-    return http_json(url)
+def fetch_json(url: str, extra_headers: dict[str, str] | None = None) -> Any:
+    return http_json(url, extra_headers=extra_headers)
 
 
 def greenhouse_jobs(slug: str) -> list[dict[str, Any]]:
@@ -600,6 +600,73 @@ def phenom_jobs(company: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+def bain_jobsearch(company: dict[str, Any]) -> list[dict[str, Any]]:
+    base = (company.get("url") or "").strip()
+    if not base:
+        raise FetchError("missing bain jobsearch url")
+    keyword = company.get("searchText")
+    if keyword is None:
+        keyword = "intern"
+    # Bain caps responses at 10 roles per page regardless of pageSize.
+    page_size = int(company.get("limit") or 10)
+    if page_size > 10:
+        page_size = 10
+    parsed = urllib.parse.urlparse(base)
+    qs = urllib.parse.parse_qs(parsed.query)
+    out: list[dict[str, Any]] = []
+    page = 1
+    total = None
+    while True:
+        qs["searchKeyword"] = [str(keyword)]
+        qs["pageNumber"] = [str(page)]
+        qs["pageSize"] = [str(page_size)]
+        page_url = urllib.parse.urlunparse(
+            parsed._replace(query=urllib.parse.urlencode(qs, doseq=True))
+        )
+        data = fetch_json(
+            page_url,
+            extra_headers={
+                "Referer": "https://www.bain.com/careers/find-a-role/",
+                "X-Requested-With": "XMLHttpRequest",
+            },
+        )
+        if not isinstance(data, dict):
+            raise FetchError("Bain jobsearch response was not an object")
+        if total is None:
+            total = data.get("totalResults")
+        rows = data.get("results") or []
+        if not isinstance(rows, list) or not rows:
+            break
+        for raw in rows:
+            if not isinstance(raw, dict):
+                continue
+            locs = raw.get("Location") or raw.get("location") or ""
+            if isinstance(locs, list):
+                locs = location_text(*locs)
+            else:
+                locs = str(locs).strip()
+            link = raw.get("Link") or ""
+            if link and not link.startswith("http"):
+                link = urllib.parse.urljoin("https://www.bain.com", link)
+            out.append(
+                {
+                    "id": raw.get("JobId"),
+                    "title": raw.get("JobTitle") or "",
+                    "location": locs,
+                    "link": link,
+                }
+            )
+        page += 1
+        if total is not None and len(out) >= int(total):
+            break
+        if page > 80:
+            break
+        time.sleep(0.25)
+    if not out:
+        raise FetchError("Bain jobsearch returned no results")
+    return out
+
+
 def atlassian_jobs(url: str) -> list[dict[str, Any]]:
     _final, _ctype, body = http_get(url)
     html = body.decode("utf-8", errors="replace")
@@ -630,6 +697,7 @@ PARSERS = {
     "atlassian_table": lambda c: atlassian_jobs(c["url"]),
     "phenom": lambda c: phenom_jobs(c),
     "workday": lambda c: workday_jobs(c),
+    "bain_jobsearch": lambda c: bain_jobsearch(c),
 }
 
 

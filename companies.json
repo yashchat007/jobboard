@@ -57,5 +57,12 @@
     "parser": "phenom",
     "searchText": "intern",
     "job_url_template": "https://careers.cisco.com/global/en/job/{id}"
+  },
+  {
+    "name": "Bain & Company",
+    "type": "html",
+    "url": "https://www.bain.com/en/api/jobsearch/keyword/get",
+    "parser": "bain_jobsearch",
+    "searchText": "intern"
   }
 ]
