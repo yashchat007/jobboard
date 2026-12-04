@@ -1,151 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SWE intern openings</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #f6f7f9;
-      --card: #fff;
-      --text: #1b1f24;
-      --muted: #5c6570;
-      --line: #d8dee6;
-      --accent: #0b57d0;
-      --tag: #eef3ff;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #121417;
-        --card: #1c2026;
-        --text: #e8eaed;
-        --muted: #9aa0a6;
-        --line: #2c333b;
-        --accent: #8ab4f8;
-        --tag: #263041;
-      }
-    }
-    body {
-      margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-    main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
-    h1 { font-size: 1.4rem; margin: 0 0 8px; }
-    .meta { color: var(--muted); margin-bottom: 16px; }
-    .filters {
-      display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; align-items: end;
-    }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
-    select, input[type="search"] {
-      font: inherit; color: var(--text); background: var(--card);
-      border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 220px;
-    }
-    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
-    a { color: var(--accent); }
-    .tag {
-      display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
-      background: var(--tag); color: var(--muted); font-size: 0.75rem; white-space: nowrap;
-    }
-    .empty { padding: 24px; color: var(--muted); }
-    .err { color: #c5221f; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>SWE intern openings (India)</h1>
-    <p class="meta" id="updated">Loading…</p>
-    <div class="filters">
-      <label>Company
-        <select id="company">
-          <option value="">All companies</option>
-        </select>
-      </label>
-      <label>Title contains
-        <input id="title" type="search" placeholder="Filter by title">
-      </label>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>First seen</th>
-          <th>Company</th>
-          <th>Title</th>
-          <th>Location</th>
-        </tr>
-      </thead>
-      <tbody id="rows">
-        <tr><td class="empty" colspan="4">Loading jobs…</td></tr>
-      </tbody>
-    </table>
-  </main>
-  <script>
-    const rowsEl = document.getElementById("rows");
-    const companyEl = document.getElementById("company");
-    const titleEl = document.getElementById("title");
-    const updatedEl = document.getElementById("updated");
-    let jobs = [];
-
-    function render() {
-      const company = companyEl.value;
-      const q = titleEl.value.trim().toLowerCase();
-      const filtered = jobs.filter((j) => {
-        if (company && j.company !== company) return false;
-        if (q && !(j.title || "").toLowerCase().includes(q)) return false;
-        return true;
-      });
-      if (!filtered.length) {
-        rowsEl.innerHTML = '<tr><td class="empty" colspan="4">No matching openings.</td></tr>';
-        return;
-      }
-      rowsEl.innerHTML = filtered.map((j) => {
-        const loc = j.location_listed === false
-          ? (j.location || "") + ' <span class="tag">location not listed</span>'
-          : (j.location || "");
-        const title = j.link
-          ? '<a href="' + j.link + '" rel="noopener noreferrer">' + escapeHtml(j.title) + "</a>"
-          : escapeHtml(j.title);
-        return "<tr><td>" + escapeHtml(j.first_seen || "") + "</td><td>" +
-          escapeHtml(j.company || "") + "</td><td>" + title + "</td><td>" + loc + "</td></tr>";
-      }).join("");
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
-
-    fetch("jobs.json", { cache: "no-store" })
-      .then((r) => {
-        if (!r.ok) throw new Error("Could not load jobs.json (" + r.status + ")");
-        return r.json();
-      })
-      .then((data) => {
-        jobs = (data.jobs || []).slice().sort((a, b) => (b.first_seen || "").localeCompare(a.first_seen || ""));
-        const companies = [...new Set(jobs.map((j) => j.company).filter(Boolean))].sort();
-        for (const c of companies) {
-          const opt = document.createElement("option");
-          opt.value = c; opt.textContent = c;
-          companyEl.appendChild(opt);
-        }
-        updatedEl.textContent = data.last_updated
-          ? "Last updated " + data.last_updated
-          : "Last updated unknown";
-        render();
-      })
-      .catch((err) => {
-        updatedEl.innerHTML = '<span class="err">' + escapeHtml(err.message) + "</span>";
-        rowsEl.innerHTML = '<tr><td class="empty" colspan="4">No jobs to show.</td></tr>';
-      });
-
-    companyEl.addEventListener("change", render);
-    titleEl.addEventListener("input", render);
-  </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SWE intern openings · India</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

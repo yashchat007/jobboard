@@ -1,0 +1,78 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Reveal } from "@/components/motion/Reveal";
+import { cn } from "@/lib/utils";
+
+interface KpiSectionProps {
+  total: number;
+  newThisWeek: number;
+  missingLocation: number;
+  topCompanies: { company: string; count: number }[];
+  activeCompany: string | null;
+  onCompanyClick: (company: string) => void;
+}
+
+export function KpiSection({
+  total,
+  newThisWeek,
+  missingLocation,
+  topCompanies,
+  activeCompany,
+  onCompanyClick,
+}: KpiSectionProps) {
+  const kpis = [
+    { label: "Total internships", value: total },
+    { label: "New this week", value: newThisWeek, hint: "by first_seen" },
+    { label: "No location listed", value: missingLocation },
+  ];
+
+  return (
+    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      {kpis.map((kpi, i) => (
+        <Reveal key={kpi.label} delay={i * 0.05}>
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>{kpi.label}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-semibold tabular-nums">{kpi.value}</p>
+              {kpi.hint ? (
+                <p className="mt-1 font-mono text-[10px] uppercase text-muted">
+                  {kpi.hint}
+                </p>
+              ) : null}
+            </CardContent>
+          </Card>
+        </Reveal>
+      ))}
+      <Reveal delay={0.15} className="sm:col-span-2 lg:col-span-1">
+        <Card className="h-full">
+          <CardHeader>
+            <CardTitle>Top companies</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {topCompanies.length === 0 ? (
+              <p className="text-sm text-muted">No companies in range</p>
+            ) : (
+              topCompanies.map(({ company, count }) => (
+                <button
+                  key={company}
+                  type="button"
+                  onClick={() => onCompanyClick(company)}
+                  className={cn(
+                    "flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-foreground/5",
+                    activeCompany === company && "bg-accent/10 ring-1 ring-accent/30",
+                  )}
+                >
+                  <span>{company}</span>
+                  <span className="font-mono text-xs tabular-nums text-muted">
+                    {count}
+                  </span>
+                </button>
+              ))
+            )}
+          </CardContent>
+        </Card>
+      </Reveal>
+    </div>
+  );
+}
