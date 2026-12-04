@@ -30,7 +30,7 @@ function SearchField({
   setFocused,
   className,
 }: {
-  searchRef: React.RefObject<HTMLInputElement | null>;
+  searchRef?: React.RefObject<HTMLInputElement | null>;
   searchInput: string;
   onSearchInputChange: (v: string) => void;
   focused: boolean;
@@ -194,7 +194,12 @@ export function FilterToolbar({
             </Button>
           ) : null}
         </div>
-        <SearchField {...searchProps} />
+        <SearchField
+          searchInput={searchInput}
+          onSearchInputChange={onSearchInputChange}
+          focused={focused}
+          setFocused={setFocused}
+        />
       </div>
     </section>
   );
