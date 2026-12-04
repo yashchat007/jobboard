@@ -33,7 +33,22 @@ export function filterJobsPortal(jobs: Job[], filters: PortalFilterState): Job[]
   });
 }
 
-export type SortPreset = "newest" | "oldest" | "company-az";
+export type SortPreset =
+  | "newest"
+  | "oldest"
+  | "company-az"
+  | "company-za"
+  | "title-az"
+  | "title-za"
+  | "location-az"
+  | "location-za";
+
+export const SORT_DROPDOWN_PRESETS: SortPreset[] = [
+  "newest",
+  "oldest",
+  "company-az",
+  "company-za",
+];
 
 export function sortPresetToParams(
   preset: SortPreset,
@@ -45,6 +60,29 @@ export function sortPresetToParams(
       return { key: "first_seen", dir: "asc" };
     case "company-az":
       return { key: "company", dir: "asc" };
+    case "company-za":
+      return { key: "company", dir: "desc" };
+    case "title-az":
+      return { key: "title", dir: "asc" };
+    case "title-za":
+      return { key: "title", dir: "desc" };
+    case "location-az":
+      return { key: "location", dir: "asc" };
+    case "location-za":
+      return { key: "location", dir: "desc" };
+  }
+}
+
+export function sortParamsToPreset(key: SortKey, dir: SortDir): SortPreset {
+  switch (key) {
+    case "first_seen":
+      return dir === "desc" ? "newest" : "oldest";
+    case "company":
+      return dir === "asc" ? "company-az" : "company-za";
+    case "title":
+      return dir === "asc" ? "title-az" : "title-za";
+    case "location":
+      return dir === "asc" ? "location-az" : "location-za";
   }
 }
 
@@ -56,5 +94,15 @@ export function sortPresetToLabel(preset: SortPreset): string {
       return "Oldest";
     case "company-az":
       return "Company A–Z";
+    case "company-za":
+      return "Company Z–A";
+    case "title-az":
+      return "Title A–Z";
+    case "title-za":
+      return "Title Z–A";
+    case "location-az":
+      return "Location A–Z";
+    case "location-za":
+      return "Location Z–A";
   }
 }
