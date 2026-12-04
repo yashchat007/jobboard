@@ -199,7 +199,7 @@
     height: 700px;
     left: max(6%, 0.25rem);
     top: 10%;
-    background: color-mix(in srgb, var(--blob-accent) 16%, transparent);
+    background: var(--blob-a);
   }
 
   /* Filter toolbar band */
@@ -208,7 +208,7 @@
     height: 640px;
     left: 32%;
     top: 22%;
-    background: color-mix(in srgb, var(--blob-surface) 18%, transparent);
+    background: var(--blob-b);
   }
 
   /* Role card grid, lower right */
@@ -217,11 +217,7 @@
     height: 680px;
     right: 2%;
     bottom: 6%;
-    background: linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--blob-accent) 14%, transparent),
-      color-mix(in srgb, var(--blob-surface) 14%, transparent)
-    );
+    background: linear-gradient(45deg, var(--blob-a), var(--blob-b));
   }
 
   @media (min-width: 768px) {
@@ -305,7 +301,7 @@
     height: 9rem;
     background: radial-gradient(
       ellipse 80% 70% at 50% -30%,
-      color-mix(in srgb, var(--blob-surface) 10%, transparent),
+      color-mix(in srgb, var(--c-text) 6%, transparent),
       transparent 70%
     );
     filter: blur(20px);
@@ -332,6 +328,18 @@
   }
 
   /* Fixed scene sampled by @liquidglassjs/core refract layers */
+  .ps-glass > .ps-glass__surface,
+  .ps-glass > .ps-glass__tint,
+  .ps-glass > .ps-glass__rim,
+  .ps-glass > .ps-glass__refract {
+    pointer-events: none;
+  }
+
+  .ps-glass > .ps-glass__content {
+    position: relative;
+    z-index: 2;
+  }
+
   .liquid-scene {
     pointer-events: none;
     position: fixed;
@@ -354,7 +362,7 @@
     height: 700px;
     left: 26%;
     top: 12%;
-    background: color-mix(in srgb, var(--blob-accent) 16%, transparent);
+    background: var(--blob-a);
   }
 
   .liquid-scene::after {
@@ -362,7 +370,7 @@
     height: 640px;
     left: 42%;
     top: 28%;
-    background: color-mix(in srgb, var(--blob-surface) 18%, transparent);
+    background: var(--blob-b);
   }
 
   .kpi-card-accent {
@@ -373,15 +381,15 @@
     mask-image: linear-gradient(
       to right,
       transparent,
-      #000 1rem,
-      #000 calc(100% - 1rem),
+      var(--mask-solid) 1rem,
+      var(--mask-solid) calc(100% - 1rem),
       transparent
     );
     -webkit-mask-image: linear-gradient(
       to right,
       transparent,
-      #000 1rem,
-      #000 calc(100% - 1rem),
+      var(--mask-solid) 1rem,
+      var(--mask-solid) calc(100% - 1rem),
       transparent
     );
   }

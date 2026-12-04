@@ -265,7 +265,7 @@ export default function App() {
                       className={cn(
                         "h-7 rounded-full px-3 text-xs",
                         rolesView === "cards" &&
-                          "bg-accent text-accent-on hover:bg-accent",
+                          "ring-1 ring-accent/50 text-accent-link",
                       )}
                       onClick={() => setRolesView("cards")}
                       data-testid="roles-view-cards"

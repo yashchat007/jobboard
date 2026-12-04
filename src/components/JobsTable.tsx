@@ -66,7 +66,10 @@ export function JobsTable({
           ) : (
             <>
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full border-collapse text-sm" data-testid="jobs-table">
+                <table
+                  className="w-full border-collapse text-sm tabular-nums"
+                  data-testid="roles-table"
+                >
                   <thead>
                     <tr className="border-b border-border text-left">
                       {columns.map((col) => (

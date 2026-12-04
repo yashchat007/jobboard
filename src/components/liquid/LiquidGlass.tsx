@@ -54,12 +54,18 @@ export function LiquidGlass({
         ["--g-margin" as string]: `${GLASS_MARGIN}px`,
       }}
     >
-      <div className="ps-glass__refract" ref={refractRef} aria-hidden>
-        <div className="ps-glass__refract-inner">
+      <div
+        className="ps-glass__refract pointer-events-none"
+        ref={refractRef}
+        aria-hidden
+      >
+        <div className="ps-glass__refract-inner pointer-events-none">
           <div className="liquid-scene" />
         </div>
       </div>
-      <div className={cn("ps-glass__content", contentClassName)}>{children}</div>
+      <div className={cn("ps-glass__content relative z-10", contentClassName)}>
+        {children}
+      </div>
     </div>
   );
 }
