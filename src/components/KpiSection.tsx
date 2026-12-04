@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CompanyFilterButton } from "@/components/CompanyFilterButton";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,8 @@ interface KpiSectionProps {
   missingLocation: number;
   topCompanies: { company: string; count: number }[];
   activeCompany: string | null;
-  onCompanyClick: (company: string) => void;
+  careersUrlFor: (company: string) => string | null;
+  onCompanyFilter: (company: string) => void;
 }
 
 function jobForCompany(jobs: Job[], company: string): Job {
@@ -34,7 +36,8 @@ export function KpiSection({
   missingLocation,
   topCompanies,
   activeCompany,
-  onCompanyClick,
+  careersUrlFor,
+  onCompanyFilter,
 }: KpiSectionProps) {
   const kpis = [
     { label: "Total internships", value: total },
@@ -72,28 +75,56 @@ export function KpiSection({
             {topCompanies.length === 0 ? (
               <p className="text-sm text-muted">No companies in range</p>
             ) : (
-              topCompanies.map(({ company, count }) => (
-                <button
-                  key={company}
-                  type="button"
-                  onClick={() => onCompanyClick(company)}
-                  className={cn(
-                    "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent-tint",
-                    activeCompany === company && "bg-accent-tint-strong",
-                  )}
-                >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <CompanyLogo
-                      job={jobForCompany(jobs, company)}
-                      size={28}
-                    />
-                    <span className="truncate">{company}</span>
-                  </span>
-                  <span className="font-mono text-xs tabular-nums text-muted">
-                    {count}
-                  </span>
-                </button>
-              ))
+              topCompanies.map(({ company, count }) => {
+                const careersUrl = careersUrlFor(company);
+                const active = activeCompany === company;
+                return (
+                  <div
+                    key={company}
+                    className={cn(
+                      "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors",
+                      active && "bg-accent-tint-strong",
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      {careersUrl ? (
+                        <a
+                          href={careersUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link-accent inline-flex min-w-0 items-center gap-2 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                          data-testid={`careers-link-${company}`}
+                        >
+                          <CompanyLogo
+                            job={jobForCompany(jobs, company)}
+                            size={28}
+                          />
+                          <span className="truncate">{company}</span>
+                        </a>
+                      ) : (
+                        <>
+                          <CompanyLogo
+                            job={jobForCompany(jobs, company)}
+                            size={28}
+                          />
+                          <span className="truncate">{company}</span>
+                        </>
+                      )}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <span className="font-mono text-xs tabular-nums text-muted">
+                        {count}
+                      </span>
+                      <CompanyFilterButton
+                        company={company}
+                        active={active}
+                        onToggle={onCompanyFilter}
+                        size="sm"
+                      />
+                    </span>
+                  </div>
+                );
+              })
             )}
           </CardContent>
         </Card>

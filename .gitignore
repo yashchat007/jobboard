@@ -1,6 +1,7 @@
 node_modules
 dist
 public/jobs.json
+public/companies.json
 dist-ssr
 *.local
 .DS_Store

@@ -1,20 +1,32 @@
 import type { Job } from "@/types/job";
 
-/** Fallback when the apply URL hostname is not useful. */
-const COMPANY_DOMAINS: Record<string, string> = {
+/** Canonical corporate domains for favicons (not careers/ATS hosts). */
+export const COMPANY_BRAND_DOMAINS: Record<string, string> = {
   Google: "google.com",
+  BlackRock: "blackrock.com",
+  "JPMorgan Chase": "jpmorganchase.com",
+  "Bank of America": "bankofamerica.com",
+  Amazon: "amazon.com",
+  Atlassian: "atlassian.com",
+  "Goldman Sachs": "goldmansachs.com",
   Rubrik: "rubrik.com",
+  Cisco: "cisco.com",
   Meta: "meta.com",
   Microsoft: "microsoft.com",
-  Amazon: "amazon.com",
   Apple: "apple.com",
   Netflix: "netflix.com",
   Uber: "uber.com",
 };
 
-export function resolveCompanyDomain(job: Job): string | null {
-  const mapped = COMPANY_DOMAINS[job.company];
-  if (mapped) return mapped;
+export function resolveBrandDomain(company: string): string | null {
+  const trimmed = company.trim();
+  return COMPANY_BRAND_DOMAINS[trimmed] ?? null;
+}
+
+export function resolveCompanyDomain(job: Job, companyName?: string): string | null {
+  const name = (companyName ?? job.company).trim();
+  const branded = resolveBrandDomain(name);
+  if (branded) return branded;
 
   if (!job.link) return null;
   try {
@@ -25,8 +37,20 @@ export function resolveCompanyDomain(job: Job): string | null {
   }
 }
 
+const LOGO_SIZE = 128;
+
+export function companyLogoUrlGoogle(domain: string): string {
+  const site = `https://${domain}/`;
+  return `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(site)}&size=${LOGO_SIZE}`;
+}
+
+export function companyLogoUrlDuckDuckGo(domain: string): string {
+  return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`;
+}
+
+/** @deprecated Use companyLogoUrlGoogle */
 export function companyLogoUrl(domain: string): string {
-  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+  return companyLogoUrlGoogle(domain);
 }
 
 export function companyInitial(company: string): string {

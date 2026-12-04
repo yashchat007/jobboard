@@ -1,12 +1,12 @@
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 import { formatLastUpdatedKolkata } from "@/lib/format-datetime";
-import type { RoleDefinition } from "@/lib/portal-filters";
+import { ScraperCompaniesStrip } from "@/components/ScraperCompaniesStrip";
 import { sortPresetToLabel, type SortPreset } from "@/lib/portal-filters";
+import type { ScraperCompany } from "@/types/scraper-company";
 
 interface JobPortalHeaderProps {
   title: string;
@@ -16,14 +16,13 @@ interface JobPortalHeaderProps {
   filteredCount: number;
   searchInput: string;
   onSearchInputChange: (value: string) => void;
-  roles: RoleDefinition[];
-  selectedRoles: string[];
-  onToggleRole: (roleId: string) => void;
-  locationChips: string[];
-  selectedLocations: string[];
-  onToggleLocation: (location: string) => void;
   sortPreset: SortPreset;
   onSortPresetChange: (preset: SortPreset) => void;
+  scraperCompanies: ScraperCompany[];
+  scraperCompaniesLoading: boolean;
+  activeCompany: string | null;
+  careersUrlFor: (company: string) => string | null;
+  onCompanyFilterClick: (company: string) => void;
 }
 
 export function JobPortalHeader({
@@ -34,14 +33,13 @@ export function JobPortalHeader({
   filteredCount,
   searchInput,
   onSearchInputChange,
-  roles,
-  selectedRoles,
-  onToggleRole,
-  locationChips,
-  selectedLocations,
-  onToggleLocation,
   sortPreset,
   onSortPresetChange,
+  scraperCompanies,
+  scraperCompaniesLoading,
+  activeCompany,
+  careersUrlFor,
+  onCompanyFilterClick,
 }: JobPortalHeaderProps) {
   const searchRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
@@ -82,7 +80,6 @@ export function JobPortalHeader({
             {loading ? "Loading…" : formatLastUpdatedKolkata(lastUpdated)}
           </p>
         </div>
-
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono text-sm tabular-nums text-foreground" data-testid="results-count">
             <span className="font-semibold text-accent-num">{filteredCount}</span>
@@ -104,7 +101,6 @@ export function JobPortalHeader({
             </select>
           </label>
         </div>
-
         <div className="relative mt-4">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
@@ -139,61 +135,13 @@ export function JobPortalHeader({
             </span>
           )}
         </div>
-
-        {roles.length > 0 ? (
-          <div className="mt-4">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-wide text-muted">
-              Role
-            </p>
-            <div
-              className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-              data-testid="role-chips"
-            >
-              {roles.map((role) => {
-                const active = selectedRoles.includes(role.id);
-                return (
-                  <Button
-                    key={role.id}
-                    type="button"
-                    size="sm"
-                    variant={active ? "chipActive" : "chip"}
-                    onClick={() => onToggleRole(role.id)}
-                  >
-                    {role.label}
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-
-        {locationChips.length > 0 ? (
-          <div className="mt-4">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-wide text-muted">
-              Location
-            </p>
-            <div
-              className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-              data-testid="location-chips"
-            >
-              {locationChips.map((loc) => {
-                const active = selectedLocations.includes(loc);
-                return (
-                  <Button
-                    key={loc}
-                    type="button"
-                    size="sm"
-                    variant={active ? "chipActive" : "chip"}
-                    onClick={() => onToggleLocation(loc)}
-                    className="shrink-0"
-                  >
-                    {loc}
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
+        <ScraperCompaniesStrip
+          companies={scraperCompanies}
+          loading={scraperCompaniesLoading}
+          activeCompany={activeCompany}
+          careersUrlFor={careersUrlFor}
+          onCompanyFilter={onCompanyFilterClick}
+        />
       </section>
     </Reveal>
   );

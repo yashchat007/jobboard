@@ -19,7 +19,7 @@ npm run dev
 
 ## GitHub Pages (approach A — GitHub Actions + live `jobs.json`)
 
-The built SPA is deployed with **`.github/workflows/deploy-pages.yml`**. The site does **not** bundle stale listings: in production it fetches  
+The built SPA is deployed with **`.github/workflows/deploy-pages.yml`**. The site does **not** bundle a frozen snapshot of currently open roles: in production it fetches  
 `https://raw.githubusercontent.com/yashchat007/jobboard/main/jobs.json`  
 on each visit, so new cron commits show up without redeploying the UI. (`update.yml` is unchanged; `GITHUB_TOKEN` pushes do not need to trigger a Pages build for data freshness.)
 
@@ -40,7 +40,7 @@ Preview deployments only (`vercel.json` disables production deploys from `main`)
 | Field | Use |
 |-------|-----|
 | `last_updated` | Header metadata |
-| `first_seen` | Sort default, date range, KPI “new this week”, trend chart |
+| `first_seen` | Sort default, date range, KPI “new this week” |
 | `company`, `title`, `location`, `link` | Table and filters |
 | `location_listed` | “location not listed” tag |
 

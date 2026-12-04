@@ -5,14 +5,13 @@ import { JobsTable } from "@/components/JobsTable";
 import { KpiSection } from "@/components/KpiSection";
 import { LoadingState } from "@/components/LoadingState";
 import { SiteTopBar } from "@/components/SiteTopBar";
-import { TrendChart } from "@/components/TrendChart";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useJobs } from "@/hooks/useJobs";
+import { useScraperCompanies } from "@/hooks/useScraperCompanies";
 import {
   countMissingLocation,
   countNewThisWeek,
-  listingsTrend,
   sortJobs,
   topCompanies,
   type DateRange,
@@ -20,60 +19,54 @@ import {
   type SortKey,
 } from "@/lib/job-stats";
 import {
-  deriveAvailableRoles,
-  deriveLocationChips,
+  buildCompanyCareersMap,
+  getCompanyCareersUrl,
+} from "@/lib/company-careers";
+import {
   filterJobsPortal,
   sortPresetToParams,
   type SortPreset,
 } from "@/lib/portal-filters";
-import { parseDay } from "@/lib/utils";
 
 export default function App() {
   const { jobs, lastUpdated, loading, error } = useJobs();
+  const {
+    companies: scraperCompanies,
+    loading: scraperCompaniesLoading,
+  } = useScraperCompanies();
 
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebouncedValue(searchInput, 250);
-  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
-  const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [range, setRange] = useState<DateRange>({ from: null, to: null });
   const [sortPreset, setSortPreset] = useState<SortPreset>("newest");
   const [sortKey, setSortKey] = useState<SortKey>("first_seen");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
-  const availableRoles = useMemo(() => deriveAvailableRoles(jobs), [jobs]);
-  const locationChips = useMemo(() => deriveLocationChips(jobs), [jobs]);
-
   const filtered = useMemo(() => {
-    const list = filterJobsPortal(
-      jobs,
-      {
-        search: debouncedSearch,
-        roles: selectedRoles,
-        locations: selectedLocations,
-        companies: selectedCompanies,
-        range,
-      },
-      availableRoles,
-    );
+    const list = filterJobsPortal(jobs, {
+      search: debouncedSearch,
+      companies: selectedCompanies,
+      range,
+    });
     return sortJobs(list, sortKey, sortDir);
-  }, [
-    jobs,
-    debouncedSearch,
-    selectedRoles,
-    selectedLocations,
-    selectedCompanies,
-    range,
-    availableRoles,
-    sortKey,
-    sortDir,
-  ]);
+  }, [jobs, debouncedSearch, selectedCompanies, range, sortKey, sortDir]);
+
+  const careersByCompany = useMemo(
+    () => buildCompanyCareersMap(scraperCompanies),
+    [scraperCompanies],
+  );
+
+  const careersUrlFor = (company: string) =>
+    getCompanyCareersUrl(company, careersByCompany);
 
   const activeCompany =
     selectedCompanies.length === 1 ? selectedCompanies[0] : null;
 
-  const drillCompany = (company: string) => {
-    setSelectedCompanies([company]);
+  const toggleCompanyFilter = (company: string) => {
+    setSelectedCompanies((prev) =>
+      prev.length === 1 && prev[0] === company ? [] : [company],
+    );
     setSearchInput("");
   };
 
@@ -102,12 +95,6 @@ export default function App() {
       else if (key === "first_seen" && dir === "asc") setSortPreset("oldest");
       else if (key === "company") setSortPreset("company-az");
     }
-  };
-
-  const handleBarClick = (date: string) => {
-    const d = parseDay(date);
-    if (!d) return;
-    setRange({ from: d, to: d });
   };
 
   return (
@@ -145,22 +132,13 @@ export default function App() {
                 filteredCount={filtered.length}
                 searchInput={searchInput}
                 onSearchInputChange={setSearchInput}
-                roles={availableRoles}
-                selectedRoles={selectedRoles}
-                onToggleRole={(id) =>
-                  setSelectedRoles((prev) =>
-                    prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id],
-                  )
-                }
-                locationChips={locationChips}
-                selectedLocations={selectedLocations}
-                onToggleLocation={(loc) =>
-                  setSelectedLocations((prev) =>
-                    prev.includes(loc) ? prev.filter((l) => l !== loc) : [...prev, loc],
-                  )
-                }
                 sortPreset={sortPreset}
                 onSortPresetChange={handleSortPresetChange}
+                scraperCompanies={scraperCompanies}
+                scraperCompaniesLoading={scraperCompaniesLoading}
+                activeCompany={activeCompany}
+                careersUrlFor={careersUrlFor}
+                onCompanyFilterClick={toggleCompanyFilter}
               />
 
               <KpiSection
@@ -170,12 +148,8 @@ export default function App() {
                 missingLocation={countMissingLocation(filtered)}
                 topCompanies={topCompanies(filtered, 5)}
                 activeCompany={activeCompany}
-                onCompanyClick={drillCompany}
-              />
-
-              <TrendChart
-                data={listingsTrend(filtered)}
-                onBarClick={handleBarClick}
+                careersUrlFor={careersUrlFor}
+                onCompanyFilter={toggleCompanyFilter}
               />
 
               <DateRangeBar
@@ -189,7 +163,8 @@ export default function App() {
                 sortKey={sortKey}
                 sortDir={sortDir}
                 onSort={handleColumnSort}
-                onCompanyClick={drillCompany}
+                careersUrlFor={careersUrlFor}
+                onCompanyFilter={toggleCompanyFilter}
                 activeCompany={activeCompany}
               />
             </div>
