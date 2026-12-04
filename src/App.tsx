@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { FilterToolbar } from "@/components/FilterToolbar";
 import { HeroSection } from "@/components/HeroSection";
+import { KpiCards } from "@/components/KpiCards";
 import { LoadingState } from "@/components/LoadingState";
 import { MobileSmartListNav } from "@/components/MobileSmartListNav";
 import { RoleCardsList } from "@/components/RoleCardsList";
@@ -135,8 +136,6 @@ export default function App() {
     <Sidebar
       activeList={smartList}
       onListChange={setSmartList}
-      totalOpen={portalFiltered.length}
-      newThisWeek={countNewThisWeek(jobs)}
       savedCount={saved.size}
       companies={companyNames}
       activeCompany={activeCompany}
@@ -168,6 +167,15 @@ export default function App() {
               resultCount={filtered.length}
               totalCount={jobs.length}
             />
+
+            <div className="mt-4 mb-2">
+              <KpiCards
+                currentlyOpen={jobs.length}
+                newThisWeek={countNewThisWeek(jobs)}
+                companiesTracked={scraperCompanies.length}
+                savedCount={saved.size}
+              />
+            </div>
 
             <div className="px-4 sm:px-6">
               <ScraperCompaniesStrip

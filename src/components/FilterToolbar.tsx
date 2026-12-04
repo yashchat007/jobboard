@@ -55,57 +55,55 @@ export function FilterToolbar({
 
   return (
     <section
-      className="space-y-3 px-4 sm:px-6"
+      className="space-y-2 px-4 sm:px-6"
       aria-label="Filters"
       data-testid="filter-toolbar"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[120px]">
-          <select
-            value={sortPreset}
-            onChange={(e) => onSortPresetChange(e.target.value as SortPreset)}
-            className="pressable h-9 w-full appearance-none rounded-full border border-border bg-surface/80 px-3 pr-8 text-xs text-foreground backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            data-testid="sort-control"
-            aria-label="Sort roles"
+      <div className="flex flex-col gap-2 md:flex-row md:items-center">
+        <select
+          value={sortPreset}
+          onChange={(e) => onSortPresetChange(e.target.value as SortPreset)}
+          className="pill-control pressable w-full md:w-[10.5rem] md:shrink-0"
+          data-testid="sort-control"
+          aria-label="Sort roles"
+        >
+          {SORT_DROPDOWN_PRESETS.map((preset) => (
+            <option key={preset} value={preset}>
+              {sortPresetToLabel(preset)}
+            </option>
+          ))}
+        </select>
+
+        <div className="grid grid-cols-2 gap-2 md:flex md:flex-1 md:items-center md:gap-2">
+          <DatePickerField
+            label="From"
+            value={range.from}
+            onChange={(from) => onRangeChange({ ...range, from })}
+            testId="date-from"
+            compact
+            className="w-full"
+          />
+          <DatePickerField
+            label="To"
+            value={range.to}
+            onChange={(to) => onRangeChange({ ...range, to })}
+            testId="date-to"
+            compact
+            className="w-full"
+          />
+        </div>
+
+        {(range.from || range.to) && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="pressable h-9 shrink-0 rounded-full px-3 md:ml-auto"
+            onClick={onClearRange}
           >
-            {SORT_DROPDOWN_PRESETS.map((preset) => (
-              <option key={preset} value={preset}>
-                {sortPresetToLabel(preset)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="flex flex-col gap-0.5">
-            <span className="font-mono text-[9px] uppercase text-muted">From</span>
-            <DatePickerField
-              label="From"
-              value={range.from}
-              onChange={(from) => onRangeChange({ ...range, from })}
-              testId="date-from"
-            />
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <span className="font-mono text-[9px] uppercase text-muted">To</span>
-            <DatePickerField
-              label="To"
-              value={range.to}
-              onChange={(to) => onRangeChange({ ...range, to })}
-              testId="date-to"
-            />
-          </div>
-          {(range.from || range.to) && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-9 rounded-full"
-              onClick={onClearRange}
-            >
-              Clear dates <X className="h-3 w-3" />
-            </Button>
-          )}
-        </div>
+            Clear dates <X className="h-3 w-3" />
+          </Button>
+        )}
       </div>
 
       <div className="relative">
@@ -121,7 +119,7 @@ export function FilterToolbar({
           onBlur={() => setFocused(false)}
           placeholder="Search title, company, or location"
           className={cn(
-            "h-10 rounded-[14px] border-border bg-surface/60 pl-10 pr-10 backdrop-blur-sm",
+            "pill-control h-10 w-full rounded-[14px] pl-10 pr-10 shadow-none",
             focused && "border-accent/50 ring-2 ring-accent/30",
           )}
           data-testid="portal-search"

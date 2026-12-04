@@ -21,7 +21,7 @@
   --accent-link: #70b5f9;
   --accent-tint: rgba(10, 102, 194, 0.14);
   --accent-tint-strong: rgba(10, 102, 194, 0.22);
-  --glass: rgba(20, 20, 26, 0.72);
+  --glass: rgba(20, 20, 26, 0.58);
   --radius-card: 14px;
 }
 
@@ -125,20 +125,76 @@
     inset: 0;
     background:
       radial-gradient(
-        ellipse 80% 60% at 20% 10%,
-        rgba(120, 90, 160, 0.18),
+        ellipse 120% 90% at 18% -5%,
+        rgba(130, 100, 190, 0.24),
+        transparent 58%
+      ),
+      radial-gradient(
+        ellipse 100% 75% at 82% 8%,
+        rgba(210, 120, 165, 0.2),
         transparent 55%
       ),
       radial-gradient(
-        ellipse 70% 50% at 85% 25%,
-        rgba(180, 100, 140, 0.12),
+        ellipse 80% 55% at 50% 95%,
+        rgba(110, 85, 150, 0.12),
         transparent 50%
-      ),
-      radial-gradient(
-        ellipse 60% 40% at 50% 100%,
-        rgba(100, 80, 130, 0.08),
-        transparent 45%
       );
+  }
+
+  .shell-hero-glow {
+    pointer-events: none;
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 20rem;
+    background: radial-gradient(
+      ellipse 95% 90% at 50% -10%,
+      rgba(160, 115, 195, 0.22),
+      transparent 68%
+    );
+    filter: blur(28px);
+  }
+
+  .pill-control {
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--foreground);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .pill-control:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(10, 102, 194, 0.45);
+  }
+
+  .scroll-fade-x {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 1.25rem,
+      #000 calc(100% - 1.25rem),
+      transparent
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 1.25rem,
+      #000 calc(100% - 1.25rem),
+      transparent
+    );
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 
   .pressable {

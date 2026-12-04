@@ -7,8 +7,6 @@ import { SMART_LISTS } from "@/lib/smart-list";
 interface SidebarProps {
   activeList: SmartListId;
   onListChange: (id: SmartListId) => void;
-  totalOpen: number;
-  newThisWeek: number;
   savedCount: number;
   companies?: string[];
   activeCompany: string | null;
@@ -18,8 +16,6 @@ interface SidebarProps {
 export function Sidebar({
   activeList,
   onListChange,
-  totalOpen,
-  newThisWeek,
   savedCount,
   companies = [],
   activeCompany,
@@ -90,11 +86,7 @@ export function Sidebar({
         <div className="flex-1" />
       )}
 
-      <StatsWidget
-        totalOpen={totalOpen}
-        newThisWeek={newThisWeek}
-        savedCount={savedCount}
-      />
+      <StatsWidget savedCount={savedCount} />
     </div>
   );
 }

@@ -11,6 +11,8 @@ interface DatePickerFieldProps {
   value: Date | null;
   onChange: (date: Date | null) => void;
   testId: string;
+  compact?: boolean;
+  className?: string;
 }
 
 export function DatePickerField({
@@ -18,6 +20,8 @@ export function DatePickerField({
   value,
   onChange,
   testId,
+  compact = false,
+  className,
 }: DatePickerFieldProps) {
   const [open, setOpen] = useState(false);
 
@@ -29,13 +33,19 @@ export function DatePickerField({
           variant="outline"
           size="sm"
           className={cn(
-            "h-9 min-w-[10.5rem] justify-start gap-2 font-mono text-xs font-normal",
+            "pill-control justify-start gap-2 font-mono text-xs font-normal shadow-none",
+            compact ? "h-9 min-w-0 w-full px-2.5" : "h-9 min-w-[9.5rem]",
             !value && "text-muted",
+            className,
           )}
           data-testid={testId}
         >
           <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-accent-link" />
-          {value ? format(value, "yyyy-MM-dd") : `Pick ${label.toLowerCase()}`}
+          <span className="truncate">
+            {value
+              ? format(value, compact ? "MMM d" : "yyyy-MM-dd")
+              : label}
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-2" align="start">
