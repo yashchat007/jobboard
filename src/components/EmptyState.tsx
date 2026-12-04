@@ -20,7 +20,9 @@ export function EmptyState({
       className="glass-panel mx-4 mb-8 flex flex-col items-center justify-center border-glass px-6 py-16 text-center sm:mx-6"
       data-testid={testId}
     >
-      <p className="text-base font-medium text-foreground">{title}</p>
+      <p className="font-display text-base font-semibold text-foreground">
+        {title}
+      </p>
       <p className="mt-2 max-w-sm text-sm text-muted">{description}</p>
       {showClearFilters && onClearFilters ? (
         <Button

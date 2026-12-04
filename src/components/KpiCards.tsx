@@ -17,7 +17,7 @@ function KpiCard({
 }) {
   return (
     <div
-      className="frosted-glass flex h-[4.25rem] items-center justify-between gap-3 px-4 py-2"
+      className="frosted-glass kpi-card-accent flex h-[4.25rem] items-center justify-between gap-3 px-4 py-2"
       data-testid="kpi-card"
     >
       <div className="min-w-0">
@@ -30,7 +30,7 @@ function KpiCard({
           </p>
         ) : null}
       </div>
-      <p className="shrink-0 text-xl font-semibold tabular-nums text-foreground">
+      <p className="font-numeric shrink-0 text-xl font-semibold text-accent-num">
         {value}
       </p>
     </div>

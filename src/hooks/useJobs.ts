@@ -31,12 +31,27 @@ export function useJobs(): JobsState {
         const jobs = (data.jobs ?? []).slice().sort((a, b) =>
           (b.first_seen || "").localeCompare(a.first_seen || ""),
         );
-        setState({
-          jobs,
-          lastUpdated: data.last_updated ?? null,
-          loading: false,
-          error: null,
-        });
+        const slowMs =
+          typeof window !== "undefined"
+            ? Number(
+                new URLSearchParams(window.location.search).get("slowFetch") ||
+                  0,
+              )
+            : 0;
+        const apply = () => {
+          if (cancelled) return;
+          setState({
+            jobs,
+            lastUpdated: data.last_updated ?? null,
+            loading: false,
+            error: null,
+          });
+        };
+        if (slowMs > 0) {
+          window.setTimeout(apply, slowMs);
+        } else {
+          apply();
+        }
       })
       .catch((err: unknown) => {
         if (cancelled) return;

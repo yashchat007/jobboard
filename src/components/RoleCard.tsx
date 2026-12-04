@@ -56,7 +56,7 @@ export function RoleCard({
       {(showNew || job.location_listed === false) && (
         <div className="mt-2 flex flex-wrap gap-1">
           {showNew ? (
-            <Badge variant="accent" className="rounded-full py-0">
+            <Badge variant="default" className="rounded-full py-0">
               New this week
             </Badge>
           ) : null}

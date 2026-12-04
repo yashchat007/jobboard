@@ -21,11 +21,11 @@ export function Sidebar({
   return (
     <div className="flex h-full flex-col gap-4 p-3" data-testid="sidebar">
       <div className="flex items-center gap-2 px-1">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-tint text-accent-link">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-hover text-muted">
           <Briefcase className="h-4 w-4" aria-hidden />
         </span>
         <div>
-          <p className="text-sm font-semibold leading-tight text-foreground">
+          <p className="font-display text-sm font-semibold leading-tight text-foreground">
             Intern board
           </p>
           <p className="text-[10px] text-muted">India · SWE</p>
@@ -45,7 +45,7 @@ export function Sidebar({
                 className={cn(
                   "pressable w-full rounded-full px-2.5 py-1.5 text-left text-sm transition-colors",
                   activeList === item.id
-                    ? "bg-accent text-white font-medium shadow-sm"
+                    ? "bg-accent text-accent-on font-medium shadow-sm"
                     : "text-muted hover:bg-hover hover:text-foreground",
                 )}
                 data-testid={`smart-list-${item.id}`}

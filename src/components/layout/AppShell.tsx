@@ -20,7 +20,7 @@ export function AppShell({ sidebar, children, mobileNav }: AppShellProps) {
           className="frosted-glass-shell mx-auto flex min-h-[calc(100dvh-16px)] w-full max-w-[1440px] overflow-hidden sm:min-h-[calc(100dvh-24px)] sm:rounded-[18px] md:min-h-[calc(100dvh-32px)]"
           data-testid="app-shell"
         >
-          <aside className="hidden w-[170px] shrink-0 flex-col border-r border-border bg-[rgba(255,253,249,0.35)] backdrop-blur-md md:flex">
+          <aside className="hidden w-[170px] shrink-0 flex-col border-r border-border bg-[rgba(20,26,34,0.45)] backdrop-blur-md md:flex">
             {sidebar}
           </aside>
           <main className="relative flex min-w-0 flex-1 flex-col overflow-y-auto">

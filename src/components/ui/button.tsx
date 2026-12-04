@@ -9,14 +9,14 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-accent text-white hover:bg-[var(--accent-hover)] active:bg-[var(--accent-hover)] font-medium shadow-none",
+          "bg-accent text-accent-on hover:bg-[var(--accent-hover)] active:bg-[var(--accent-hover)] font-medium shadow-none",
         outline:
           "border border-border bg-surface text-foreground hover:bg-hover",
         ghost: "hover:bg-hover text-foreground",
         chip:
           "bg-surface text-muted font-mono text-xs tracking-wide border border-border hover:bg-accent-tint",
         chipActive:
-          "bg-accent text-white font-mono text-xs tracking-wide border border-transparent shadow-none",
+          "bg-accent text-accent-on font-mono text-xs tracking-wide border border-transparent shadow-none",
       },
       size: {
         default: "h-9 px-4 py-2",

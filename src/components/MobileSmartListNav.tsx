@@ -25,7 +25,7 @@ export function MobileSmartListNav({
             className={cn(
               "pressable shrink-0 snap-start whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition-colors",
               activeList === item.id
-                ? "bg-accent text-white"
+                ? "bg-accent text-accent-on"
                 : "border border-border bg-surface text-muted",
             )}
           >

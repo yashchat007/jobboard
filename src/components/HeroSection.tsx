@@ -15,18 +15,17 @@ export function HeroSection({
 
   return (
     <header className="pt-4 md:pt-5" data-testid="hero">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-[2.25rem] md:leading-tight">
+      <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground md:text-[2.25rem] md:leading-tight">
         Find your next{" "}
-        <span className="font-serif italic font-normal text-foreground/95">
-          internship
-        </span>
+        <span className="italic font-normal text-foreground/95">internship</span>
         .
       </h1>
       <p className="mt-2 text-sm leading-snug text-muted">{subtitle}</p>
       <p className="mt-1 font-mono text-xs tabular-nums text-muted lg:hidden">
         Showing{" "}
-        <span className="text-accent-link">{resultCount}</span> of{" "}
-        <span className="text-foreground">{totalCount}</span> currently open roles
+        <span className="font-numeric text-accent-num">{resultCount}</span> of{" "}
+        <span className="font-numeric text-foreground">{totalCount}</span>{" "}
+        currently open roles
       </p>
     </header>
   );

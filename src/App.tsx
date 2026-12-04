@@ -209,7 +209,7 @@ export default function App() {
               <div className="mb-2 flex items-baseline justify-between gap-2">
                 <h2
                   id="roles-heading"
-                  className="text-sm font-semibold text-foreground"
+                  className="font-display text-sm font-semibold text-foreground"
                 >
                   Currently open
                 </h2>
