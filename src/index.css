@@ -3,36 +3,38 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --color-base: var(--base);
-  --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
-  --color-accent-olive: var(--accent-olive);
+  --font-serif: "Libre Baskerville", ui-serif, Georgia, serif;
 }
 
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --base: #0a0a0a;
-  --surface: #171717;
-  --foreground: #f5f5f5;
-  --muted: #737373;
-  --border: #2a2a2a;
-  --accent: #c8f542;
-  --accent-olive: #c8f542;
-}
-
 [data-theme="light"] {
   color-scheme: light;
-  --base: #f5efe6;
-  --surface: #ffffff;
-  --foreground: #382418;
-  --muted: #78716c;
-  --border: #d6d3d1;
-  --accent: #c8f542;
-  --accent-olive: #5a6b1f;
+  --base: #ebe1d3;
+  --control: #ddd4c6;
+  --surface: #ebe1d3;
+  --header: #392314;
+  --cream: #ebe1d3;
+  --foreground: #2a1d14;
+  --muted: #5c4f45;
+  --border: #c6bdb2;
+  --track: #c6bdb2;
+  --accent: #7caadc;
+  --accent-text: #2a1d14;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --base: #2a1d14;
+  --control: #392314;
+  --surface: #332218;
+  --header: #1f150e;
+  --cream: #ebe1d3;
+  --foreground: #ebe1d3;
+  --muted: #c6bdb2;
+  --border: #4a3728;
+  --track: #4a3728;
+  --accent: #7caadc;
+  --accent-text: #2a1d14;
 }
 
 @layer base {
@@ -51,5 +53,71 @@
     min-height: 100dvh;
     background-color: var(--base);
     color: var(--foreground);
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  .bg-base {
+    background-color: var(--base);
+  }
+
+  .bg-surface {
+    background-color: var(--surface);
+  }
+
+  .bg-control {
+    background-color: var(--control);
+  }
+
+  .bg-header {
+    background-color: var(--header);
+  }
+
+  .text-cream {
+    color: var(--cream);
+  }
+
+  .text-foreground {
+    color: var(--foreground);
+  }
+
+  .text-muted {
+    color: var(--muted);
+  }
+
+  .border-border {
+    border-color: var(--border);
+  }
+
+  .bg-accent {
+    background-color: var(--accent);
+  }
+
+  .text-accent-text {
+    color: var(--accent-text);
+  }
+
+  .ring-accent {
+    --tw-ring-color: var(--accent);
+  }
+
+  .date-input {
+    height: 2.25rem;
+    min-width: 10.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    padding: 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--foreground);
+    color-scheme: light dark;
+  }
+
+  .date-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
   }
 }

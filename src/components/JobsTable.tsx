@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { Fragment, useState } from "react";
+import { CompanyLogo } from "@/components/CompanyLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -105,10 +106,11 @@ export function JobsTable({
                                 type="button"
                                 onClick={() => onCompanyClick(job.company)}
                                 className={cn(
-                                  "text-left hover:underline",
-                                  activeCompany === job.company && "text-accent-olive",
+                                  "inline-flex items-center gap-2 text-left hover:underline",
+                                  activeCompany === job.company && "font-medium",
                                 )}
                               >
+                                <CompanyLogo job={job} size={28} />
                                 {job.company}
                               </button>
                             </td>
@@ -180,7 +182,7 @@ export function JobsTable({
                   return (
                     <article
                       key={id}
-                      className="rounded-lg border border-border bg-base/40 p-3"
+                      className="rounded-lg bg-surface p-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -190,8 +192,9 @@ export function JobsTable({
                           <button
                             type="button"
                             onClick={() => onCompanyClick(job.company)}
-                            className="mt-1 text-sm font-medium"
+                            className="mt-1 flex items-center gap-2 text-sm font-medium"
                           >
+                            <CompanyLogo job={job} size={28} />
                             {job.company}
                           </button>
                           <button

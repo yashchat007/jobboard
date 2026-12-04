@@ -6,10 +6,10 @@ const STORAGE_KEY = "jobboard-theme";
 
 export function useTheme() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
-    if (typeof window === "undefined") return "dark";
+    if (typeof window === "undefined") return "light";
     const stored = localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
     if (stored === "dark" || stored === "light") return stored;
-    return "dark";
+    return "light";
   });
 
   useEffect(() => {

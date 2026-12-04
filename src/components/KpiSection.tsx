@@ -1,8 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CompanyLogo } from "@/components/CompanyLogo";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
+import type { Job } from "@/types/job";
 
 interface KpiSectionProps {
+  jobs: Job[];
   total: number;
   newThisWeek: number;
   missingLocation: number;
@@ -11,7 +14,21 @@ interface KpiSectionProps {
   onCompanyClick: (company: string) => void;
 }
 
+function jobForCompany(jobs: Job[], company: string): Job {
+  return (
+    jobs.find((j) => j.company === company) ?? {
+      company,
+      title: "",
+      location: "",
+      link: "",
+      first_seen: "",
+      location_listed: true,
+    }
+  );
+}
+
 export function KpiSection({
+  jobs,
   total,
   newThisWeek,
   missingLocation,
@@ -59,11 +76,17 @@ export function KpiSection({
                   type="button"
                   onClick={() => onCompanyClick(company)}
                   className={cn(
-                    "flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-foreground/5",
-                    activeCompany === company && "bg-accent/10 ring-1 ring-accent/30",
+                    "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-foreground/5",
+                    activeCompany === company && "bg-accent/20",
                   )}
                 >
-                  <span>{company}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <CompanyLogo
+                      job={jobForCompany(jobs, company)}
+                      size={28}
+                    />
+                    <span className="truncate">{company}</span>
+                  </span>
                   <span className="font-mono text-xs tabular-nums text-muted">
                     {count}
                   </span>

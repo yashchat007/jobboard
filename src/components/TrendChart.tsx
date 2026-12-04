@@ -37,7 +37,7 @@ function ChartTooltip({
 }
 
 export function TrendChart({ data, onBarClick }: TrendChartProps) {
-  const accent = "#c8f542";
+  const accent = "var(--accent)";
 
   return (
     <Reveal delay={0.2}>
@@ -59,7 +59,7 @@ export function TrendChart({ data, onBarClick }: TrendChartProps) {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid
-                    stroke="var(--border)"
+                    stroke="var(--track)"
                     strokeDasharray="3 3"
                     vertical={false}
                   />

@@ -5,7 +5,7 @@ import "./index.css";
 
 const stored = localStorage.getItem("jobboard-theme");
 document.documentElement.dataset.theme =
-  stored === "light" || stored === "dark" ? stored : "dark";
+  stored === "light" || stored === "dark" ? stored : "light";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
