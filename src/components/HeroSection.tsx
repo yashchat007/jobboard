@@ -22,9 +22,7 @@ export function HeroSection({
         </span>
         .
       </h1>
-      <p className="mt-2 truncate text-sm text-muted" title={subtitle}>
-        {subtitle}
-      </p>
+      <p className="mt-2 text-sm leading-snug text-muted">{subtitle}</p>
       <p className="mt-1 font-mono text-xs tabular-nums text-muted lg:hidden">
         Showing{" "}
         <span className="text-accent-link">{resultCount}</span> of{" "}

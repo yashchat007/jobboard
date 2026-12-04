@@ -64,7 +64,7 @@ export function KpiCards({
       <KpiCard
         label="Companies tracked"
         value={companiesTracked}
-        sub="From main companies.json"
+        sub="Checked every 6h"
       />
       <KpiCard
         label="Saved"
