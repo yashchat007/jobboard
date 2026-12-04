@@ -4,7 +4,6 @@ on:
   schedule:
     - cron: "55 23 * * *"   # 5:25 AM IST
     - cron: "55 17 * * *"   # 11:25 PM IST
-    - cron: "40 20 4 12 *"   # temporary one-shot test, 20:40 UTC Dec 4
   workflow_dispatch:
 
 permissions:
@@ -12,7 +11,7 @@ permissions:
 
 concurrency:
   group: update-jobs
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   update:
