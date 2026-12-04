@@ -10,6 +10,7 @@ import { MobileSmartListNav } from "@/components/MobileSmartListNav";
 import { RoleCardsList } from "@/components/RoleCardsList";
 import { ScraperCompaniesStrip } from "@/components/ScraperCompaniesStrip";
 import { AppShell } from "@/components/layout/AppShell";
+import { MainColumn } from "@/components/layout/MainColumn";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -136,7 +137,6 @@ export default function App() {
     <Sidebar
       activeList={smartList}
       onListChange={setSmartList}
-      savedCount={saved.size}
       companies={companyNames}
       activeCompany={activeCompany}
       onCompanySelect={selectCompanyFromSidebar}
@@ -161,86 +161,81 @@ export default function App() {
             description="jobs.json is empty. Run the Update jobs workflow or check back after the next cron fetch."
           />
         ) : (
-          <>
+          <MainColumn>
             <HeroSection
               lastUpdated={lastUpdated}
               resultCount={filtered.length}
               totalCount={jobs.length}
             />
 
-            <div className="mt-4 mb-2">
-              <KpiCards
-                currentlyOpen={jobs.length}
-                newThisWeek={countNewThisWeek(jobs)}
-                companiesTracked={scraperCompanies.length}
-                savedCount={saved.size}
-              />
-            </div>
+            <KpiCards
+              currentlyOpen={jobs.length}
+              inViewCount={filtered.length}
+              newThisWeek={countNewThisWeek(jobs)}
+              companiesTracked={scraperCompanies.length}
+              savedCount={saved.size}
+            />
 
-            <div className="px-4 sm:px-6">
-              <ScraperCompaniesStrip
-                companies={scraperCompanies}
-                loading={scraperCompaniesLoading}
-                activeCompany={activeCompany}
-                careersUrlFor={careersUrlFor}
-                onCompanyFilter={toggleCompanyFilter}
-              />
-            </div>
+            <ScraperCompaniesStrip
+              companies={scraperCompanies}
+              loading={scraperCompaniesLoading}
+              activeCompany={activeCompany}
+              careersUrlFor={careersUrlFor}
+              onCompanyFilter={toggleCompanyFilter}
+            />
 
-            <div className="mt-4 space-y-4 pb-8">
-              <FilterToolbar
-                searchInput={searchInput}
-                onSearchInputChange={setSearchInput}
-                sortPreset={sortPreset}
-                onSortPresetChange={handleSortPresetChange}
-                range={range}
-                onRangeChange={setRange}
-                onClearRange={() => setRange({ from: null, to: null })}
-              />
+            <FilterToolbar
+              searchInput={searchInput}
+              onSearchInputChange={setSearchInput}
+              sortPreset={sortPreset}
+              onSortPresetChange={handleSortPresetChange}
+              range={range}
+              onRangeChange={setRange}
+              onClearRange={() => setRange({ from: null, to: null })}
+            />
 
-              {activeCompany ? (
-                <div className="flex flex-wrap items-center gap-2 px-4 sm:px-6">
-                  <span className="text-xs text-muted">Filtered by</span>
-                  <ActiveCompanyChip
-                    company={activeCompany}
-                    jobStub={jobStub(activeCompany, jobs)}
-                    onRemove={() => setSelectedCompanies([])}
-                  />
-                </div>
-              ) : null}
+            {activeCompany ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-muted">Filtered by</span>
+                <ActiveCompanyChip
+                  company={activeCompany}
+                  jobStub={jobStub(activeCompany, jobs)}
+                  onRemove={() => setSelectedCompanies([])}
+                />
+              </div>
+            ) : null}
 
-              <section className="px-4 sm:px-6" aria-labelledby="roles-heading">
-                <div className="mb-3 flex items-baseline justify-between gap-2">
-                  <h2
-                    id="roles-heading"
-                    className="text-sm font-semibold text-foreground"
-                  >
-                    Currently open
-                  </h2>
-                  <span className="font-mono text-xs tabular-nums text-muted">
-                    {filtered.length} roles
-                  </span>
-                </div>
+            <section aria-labelledby="roles-heading">
+              <div className="mb-2 flex items-baseline justify-between gap-2">
+                <h2
+                  id="roles-heading"
+                  className="text-sm font-semibold text-foreground"
+                >
+                  Currently open
+                </h2>
+                <span className="font-mono text-xs tabular-nums text-muted">
+                  {filtered.length} roles
+                </span>
+              </div>
 
-                {filtered.length === 0 ? (
-                  <EmptyState
-                    title="No matching roles"
-                    description="Try adjusting search, filters, or the smart list."
-                    showClearFilters={hasActiveFilters}
-                    onClearFilters={clearAllFilters}
-                    testId="filter-empty-state"
-                  />
-                ) : (
-                  <RoleCardsList
-                    jobs={filtered}
-                    careersUrlFor={careersUrlFor}
-                    isSaved={isSaved}
-                    onToggleSaved={toggleSaved}
-                  />
-                )}
-              </section>
-            </div>
-          </>
+              {filtered.length === 0 ? (
+                <EmptyState
+                  title="No matching roles"
+                  description="Try adjusting search, filters, or the smart list."
+                  showClearFilters={hasActiveFilters}
+                  onClearFilters={clearAllFilters}
+                  testId="filter-empty-state"
+                />
+              ) : (
+                <RoleCardsList
+                  jobs={filtered}
+                  careersUrlFor={careersUrlFor}
+                  isSaved={isSaved}
+                  onToggleSaved={toggleSaved}
+                />
+              )}
+            </section>
+          </MainColumn>
         )}
       </AppShell>
     </TooltipProvider>

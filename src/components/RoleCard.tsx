@@ -32,97 +32,105 @@ export function RoleCard({
   const location = job.location?.trim() || "—";
   const showNew = isNewThisWeek(job);
 
-  const Wrapper = reduce ? "article" : motion.article;
-
-  return (
-    <Wrapper
-      layout={reduce ? undefined : layoutId ? true : false}
-      layoutId={layoutId}
-      initial={reduce ? undefined : { opacity: 0, y: 8 }}
-      animate={reduce ? undefined : { opacity: 1, y: 0 }}
-      exit={reduce ? undefined : { opacity: 0, y: -6 }}
-      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="glass-panel group border-glass p-4 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-white/14 hover:shadow-[0_12px_40px_rgba(0,0,0,0.35)]"
-      data-testid="role-card"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="font-mono text-[11px] tabular-nums text-muted">
-            {job.first_seen || "—"}
-            <span className="text-muted/60"> · </span>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="inline-block max-w-[12rem] truncate align-bottom sm:max-w-md">
-                  {location}
-                </span>
-              </TooltipTrigger>
-              {location !== "—" ? (
-                <TooltipContent side="top" className="max-w-xs text-xs">
-                  {location}
-                </TooltipContent>
-              ) : null}
-            </Tooltip>
-          </p>
-          <h3 className="mt-2 text-base font-semibold leading-snug text-foreground">
-            {job.title}
-          </h3>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <CompanyLogo job={job} size={22} className="rounded-md" />
-            {careersUrl ? (
-              <CompanyCareersLink
-                href={careersUrl}
-                company={job.company}
-                className="text-sm font-medium"
-              >
-                {job.company}
-              </CompanyCareersLink>
-            ) : (
-              <span className="text-sm font-medium">{job.company}</span>
-            )}
-          </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {showNew ? (
-              <Badge variant="accent" className="rounded-full">
-                New this week
-              </Badge>
-            ) : null}
-            {job.location_listed === false ? (
-              <Badge className="rounded-full">No location listed</Badge>
-            ) : null}
-            {job.company ? (
-              <Badge variant="outline" className="rounded-full font-normal">
-                {job.company}
-              </Badge>
-            ) : null}
-          </div>
+  const content = (
+    <>
+      <p className="font-mono text-[11px] tabular-nums text-muted">
+        {job.first_seen || "—"}
+        <span className="text-muted/70"> · </span>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-block max-w-full truncate align-bottom">
+              {location}
+            </span>
+          </TooltipTrigger>
+          {location !== "—" ? (
+            <TooltipContent side="top" className="max-w-xs text-xs">
+              {location}
+            </TooltipContent>
+          ) : null}
+        </Tooltip>
+      </p>
+      <h3 className="mt-1 line-clamp-2 min-h-[2.5rem] text-[15px] font-semibold leading-snug text-foreground">
+        {job.title}
+      </h3>
+      {(showNew || job.location_listed === false) && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {showNew ? (
+            <Badge variant="accent" className="rounded-full py-0">
+              New this week
+            </Badge>
+          ) : null}
+          {job.location_listed === false ? (
+            <Badge className="rounded-full py-0">No location listed</Badge>
+          ) : null}
         </div>
+      )}
+      <div className="mt-auto flex items-center gap-2 pt-3">
+        <CompanyLogo job={job} size={20} className="rounded-md" />
+        {careersUrl ? (
+          <CompanyCareersLink
+            href={careersUrl}
+            company={job.company}
+            className="min-w-0 flex-1 truncate text-sm font-medium"
+          >
+            {job.company}
+          </CompanyCareersLink>
+        ) : (
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+            {job.company}
+          </span>
+        )}
         <button
           type="button"
           onClick={onToggleSaved}
           className={cn(
-            "pressable flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-transparent text-muted transition-colors hover:bg-white/5",
-            saved && "border-accent/40 bg-accent-tint text-accent-link",
+            "pressable flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-transparent text-muted transition-colors hover:bg-hover",
+            saved && "border-border bg-hover text-foreground",
           )}
           aria-pressed={saved}
           aria-label={saved ? "Unsave role" : "Save role"}
         >
-          <Star className={cn("h-4 w-4", saved && "fill-current")} />
+          <Star className={cn("h-3.5 w-3.5", saved && "fill-current")} />
         </button>
-      </div>
-      {job.link ? (
-        <div className="mt-4 flex justify-end">
+        {job.link ? (
           <Button
             asChild
             size="sm"
-            className="pressable h-8 rounded-full px-4"
+            className="pressable h-8 shrink-0 rounded-full px-3 text-xs"
           >
             <a href={job.link} target="_blank" rel="noopener noreferrer">
               Apply
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-3 w-3" />
             </a>
           </Button>
-        </div>
-      ) : null}
-    </Wrapper>
+        ) : null}
+      </div>
+    </>
+  );
+
+  if (reduce) {
+    return (
+      <article
+        className="frosted-glass flex h-full min-h-[8.5rem] flex-col p-4"
+        data-testid="role-card"
+      >
+        {content}
+      </article>
+    );
+  }
+
+  return (
+    <motion.article
+      layout
+      layoutId={layoutId}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      className="frosted-glass flex h-full min-h-[8.5rem] flex-col p-4 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5"
+      data-testid="role-card"
+    >
+      {content}
+    </motion.article>
   );
 }

@@ -9,10 +9,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-accent text-white hover:bg-[var(--accent-hover)] font-medium shadow-none",
+          "bg-accent text-white hover:bg-[var(--accent-hover)] active:bg-[var(--accent-hover)] font-medium shadow-none",
         outline:
-          "border border-border bg-surface/50 text-foreground hover:bg-white/[0.06]",
-        ghost: "hover:bg-white/[0.06] text-foreground",
+          "border border-border bg-surface text-foreground hover:bg-hover",
+        ghost: "hover:bg-hover text-foreground",
         chip:
           "bg-surface text-muted font-mono text-xs tracking-wide border border-border hover:bg-accent-tint",
         chipActive:

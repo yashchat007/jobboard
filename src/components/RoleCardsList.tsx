@@ -1,4 +1,4 @@
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { RoleCard } from "@/components/RoleCard";
 import { jobKey } from "@/lib/job-key";
 import type { Job } from "@/types/job";
@@ -16,8 +16,14 @@ export function RoleCardsList({
   isSaved,
   onToggleSaved,
 }: RoleCardsListProps) {
+  const reduce = useReducedMotion();
+
   return (
-    <div className="space-y-2" data-testid="role-cards">
+    <motion.div
+      layout={!reduce}
+      className="grid grid-cols-1 gap-2 lg:grid-cols-2 xl:grid-cols-3"
+      data-testid="role-cards"
+    >
       <AnimatePresence mode="popLayout" initial={false}>
         {jobs.map((job) => (
           <RoleCard
@@ -30,6 +36,6 @@ export function RoleCardsList({
           />
         ))}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

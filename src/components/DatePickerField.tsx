@@ -12,6 +12,7 @@ interface DatePickerFieldProps {
   onChange: (date: Date | null) => void;
   testId: string;
   compact?: boolean;
+  segment?: boolean;
   className?: string;
 }
 
@@ -21,6 +22,7 @@ export function DatePickerField({
   onChange,
   testId,
   compact = false,
+  segment = false,
   className,
 }: DatePickerFieldProps) {
   const [open, setOpen] = useState(false);
@@ -33,17 +35,22 @@ export function DatePickerField({
           variant="outline"
           size="sm"
           className={cn(
-            "pill-control max-w-full justify-start gap-2 font-mono text-xs font-normal shadow-none",
-            compact ? "h-9 px-2.5" : "h-9 min-w-[9.5rem]",
+            "justify-start gap-1.5 font-mono text-xs font-normal shadow-none",
+            segment
+              ? "h-9 rounded-none border-0 bg-transparent px-2.5 hover:bg-hover"
+              : "pill-control",
+            compact && !segment ? "h-9 px-2.5" : !segment && "h-9 min-w-[9.5rem]",
             !value && "text-muted",
             className,
           )}
           data-testid={testId}
         >
-          <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-accent-link" />
+          {!segment ? (
+            <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-accent-link" />
+          ) : null}
           <span className="truncate">
             {value
-              ? format(value, compact ? "MMM d" : "yyyy-MM-dd")
+              ? format(value, compact || segment ? "MMM d" : "yyyy-MM-dd")
               : label}
           </span>
         </Button>

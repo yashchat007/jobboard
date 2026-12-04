@@ -1,20 +1,36 @@
 interface KpiCardsProps {
   currentlyOpen: number;
+  inViewCount: number;
   newThisWeek: number;
   companiesTracked: number;
   savedCount: number;
 }
 
-function KpiCard({ label, value }: { label: string; value: string | number }) {
+function KpiCard({
+  label,
+  value,
+  sub,
+}: {
+  label: string;
+  value: string | number;
+  sub?: string;
+}) {
   return (
     <div
-      className="glass-panel border-glass border-t-2 border-t-accent/50 p-3 sm:p-4"
+      className="frosted-glass flex h-[4.25rem] items-center justify-between gap-3 px-4 py-2"
       data-testid="kpi-card"
     >
-      <p className="font-mono text-[10px] uppercase tracking-wide text-muted">
-        {label}
-      </p>
-      <p className="mt-2 text-2xl font-semibold tabular-nums text-foreground sm:text-3xl">
+      <div className="min-w-0">
+        <p className="font-mono text-[10px] uppercase leading-tight tracking-wide text-muted">
+          {label}
+        </p>
+        {sub ? (
+          <p className="mt-0.5 truncate text-[11px] leading-tight text-muted/90">
+            {sub}
+          </p>
+        ) : null}
+      </div>
+      <p className="shrink-0 text-xl font-semibold tabular-nums text-foreground">
         {value}
       </p>
     </div>
@@ -23,20 +39,38 @@ function KpiCard({ label, value }: { label: string; value: string | number }) {
 
 export function KpiCards({
   currentlyOpen,
+  inViewCount,
   newThisWeek,
   companiesTracked,
   savedCount,
 }: KpiCardsProps) {
+  const inViewSub =
+    inViewCount !== currentlyOpen
+      ? `${inViewCount} in current view`
+      : `Across ${companiesTracked} companies`;
+
   return (
     <section
-      className="grid grid-cols-2 gap-2 px-4 sm:px-6 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-2 lg:grid-cols-4"
       aria-label="Key metrics"
       data-testid="kpi-section"
     >
-      <KpiCard label="Currently open" value={currentlyOpen} />
-      <KpiCard label="New this week" value={newThisWeek} />
-      <KpiCard label="Companies tracked" value={companiesTracked} />
-      <KpiCard label="Saved" value={savedCount} />
+      <KpiCard label="Currently open" value={currentlyOpen} sub={inViewSub} />
+      <KpiCard
+        label="New this week"
+        value={newThisWeek}
+        sub={`Of ${currentlyOpen} open`}
+      />
+      <KpiCard
+        label="Companies tracked"
+        value={companiesTracked}
+        sub="From main companies.json"
+      />
+      <KpiCard
+        label="Saved"
+        value={savedCount}
+        sub={savedCount === 0 ? "Star roles to save" : "Stored on this device"}
+      />
     </section>
   );
 }

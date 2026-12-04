@@ -1,6 +1,7 @@
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { DatePickerField } from "@/components/DatePickerField";
+import { DateRangeSegment } from "@/components/DateRangeSegment";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,59 @@ interface FilterToolbarProps {
   onClearRange: () => void;
 }
 
+function SearchField({
+  searchRef,
+  searchInput,
+  onSearchInputChange,
+  focused,
+  setFocused,
+  className,
+}: {
+  searchRef: React.RefObject<HTMLInputElement | null>;
+  searchInput: string;
+  onSearchInputChange: (v: string) => void;
+  focused: boolean;
+  setFocused: (v: boolean) => void;
+  className?: string;
+}) {
+  return (
+    <div className={cn("relative min-w-0", className)}>
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+        aria-hidden
+      />
+      <Input
+        ref={searchRef}
+        value={searchInput}
+        onChange={(e) => onSearchInputChange(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        placeholder="Search title, company, or location"
+        className={cn(
+          "frosted-glass pill-control h-9 w-full rounded-full border-0 pl-9 pr-16 shadow-none",
+          focused && "ring-2 ring-accent/35",
+        )}
+        data-testid="portal-search"
+        aria-label="Search roles"
+      />
+      {searchInput ? (
+        <button
+          type="button"
+          className="pressable absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:bg-hover"
+          onClick={() => onSearchInputChange("")}
+          aria-label="Clear search"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      ) : (
+        <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-hover px-1.5 py-0.5 font-mono text-[10px] text-muted lg:inline">
+          /
+        </kbd>
+      )}
+    </div>
+  );
+}
+
 export function FilterToolbar({
   searchInput,
   onSearchInputChange,
@@ -32,6 +86,7 @@ export function FilterToolbar({
 }: FilterToolbarProps) {
   const searchRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
+  const hasDateRange = Boolean(range.from || range.to);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -53,17 +108,25 @@ export function FilterToolbar({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onSearchInputChange]);
 
+  const searchProps = {
+    searchRef,
+    searchInput,
+    onSearchInputChange,
+    focused,
+    setFocused,
+  };
+
   return (
-    <section
-      className="space-y-2 px-4 sm:px-6"
-      aria-label="Filters"
-      data-testid="filter-toolbar"
-    >
-      <div className="flex max-w-full flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+    <section aria-label="Filters" data-testid="filter-toolbar">
+      <div
+        className="frosted-glass hidden items-center gap-2 p-2 lg:flex"
+        data-testid="filter-toolbar-desktop"
+      >
+        <SearchField {...searchProps} className="min-w-0 flex-1" />
         <select
           value={sortPreset}
           onChange={(e) => onSortPresetChange(e.target.value as SortPreset)}
-          className="pill-control pressable w-full shrink-0 md:w-[11rem]"
+          className="pill-control pressable w-[9.5rem] shrink-0"
           data-testid="sort-control"
           aria-label="Sort roles"
         >
@@ -73,72 +136,65 @@ export function FilterToolbar({
             </option>
           ))}
         </select>
-
-        <div className="grid max-w-full grid-cols-2 gap-2 md:flex md:shrink-0 md:gap-2">
-          <DatePickerField
-            label="From"
-            value={range.from}
-            onChange={(from) => onRangeChange({ ...range, from })}
-            testId="date-from"
-            compact
-            className="min-w-0 w-full md:w-[11rem] md:shrink-0"
-          />
-          <DatePickerField
-            label="To"
-            value={range.to}
-            onChange={(to) => onRangeChange({ ...range, to })}
-            testId="date-to"
-            compact
-            className="min-w-0 w-full md:w-[11rem] md:shrink-0"
-          />
-        </div>
-
-        {(range.from || range.to) && (
+        <DateRangeSegment range={range} onRangeChange={onRangeChange} />
+        {hasDateRange ? (
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="pressable h-9 shrink-0 rounded-full px-3"
+            className="pressable h-9 shrink-0 rounded-full px-3 text-xs"
             onClick={onClearRange}
           >
-            Clear dates <X className="h-3 w-3" />
+            Clear
           </Button>
-        )}
+        ) : null}
       </div>
 
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-          aria-hidden
-        />
-        <Input
-          ref={searchRef}
-          value={searchInput}
-          onChange={(e) => onSearchInputChange(e.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          placeholder="Search title, company, or location"
-          className={cn(
-            "pill-control h-10 w-full rounded-[14px] pl-10 pr-10 shadow-none",
-            focused && "border-accent/50 ring-2 ring-accent/30",
-          )}
-          data-testid="portal-search"
-          aria-label="Search roles"
-        />
-        {searchInput ? (
-          <button
-            type="button"
-            className="pressable absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-white/5"
-            onClick={() => onSearchInputChange("")}
-            aria-label="Clear search"
+      <div className="frosted-glass space-y-2 p-2 lg:hidden">
+        <div className="flex max-w-full flex-col gap-2">
+          <select
+            value={sortPreset}
+            onChange={(e) => onSortPresetChange(e.target.value as SortPreset)}
+            className="pill-control pressable w-full shrink-0"
+            aria-label="Sort roles"
           >
-            <X className="h-4 w-4" />
-          </button>
-        ) : (
-          <span className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 font-mono text-[10px] text-muted sm:inline">
-            /
-          </span>
-        )}
+            {SORT_DROPDOWN_PRESETS.map((preset) => (
+              <option key={preset} value={preset}>
+                {sortPresetToLabel(preset)}
+              </option>
+            ))}
+          </select>
+          <div className="grid max-w-full grid-cols-2 gap-2">
+            <DatePickerField
+              label="From"
+              value={range.from}
+              onChange={(from) => onRangeChange({ ...range, from })}
+              testId="date-from"
+              compact
+              className="min-w-0 w-full"
+            />
+            <DatePickerField
+              label="To"
+              value={range.to}
+              onChange={(to) => onRangeChange({ ...range, to })}
+              testId="date-to"
+              compact
+              className="min-w-0 w-full"
+            />
+          </div>
+          {hasDateRange ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="pressable h-9 rounded-full"
+              onClick={onClearRange}
+            >
+              Clear dates <X className="h-3 w-3" />
+            </Button>
+          ) : null}
+        </div>
+        <SearchField {...searchProps} />
       </div>
     </section>
   );
