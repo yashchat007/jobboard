@@ -14,3 +14,8 @@ export function parseDay(isoDay: string | undefined): Date | null {
 export function formatDay(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
+
+/** `1 row` vs `N rows` (and similar count labels). */
+export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}

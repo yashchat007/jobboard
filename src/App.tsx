@@ -6,7 +6,6 @@ import { KpiSection } from "@/components/KpiSection";
 import { LoadingState } from "@/components/LoadingState";
 import { SiteTopBar } from "@/components/SiteTopBar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useJobs } from "@/hooks/useJobs";
 import { useScraperCompanies } from "@/hooks/useScraperCompanies";
 import {
@@ -24,6 +23,7 @@ import {
 } from "@/lib/company-careers";
 import {
   filterJobsPortal,
+  sortParamsToPreset,
   sortPresetToParams,
   type SortPreset,
 } from "@/lib/portal-filters";
@@ -36,21 +36,21 @@ export default function App() {
   } = useScraperCompanies();
 
   const [searchInput, setSearchInput] = useState("");
-  const debouncedSearch = useDebouncedValue(searchInput, 250);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [range, setRange] = useState<DateRange>({ from: null, to: null });
-  const [sortPreset, setSortPreset] = useState<SortPreset>("newest");
   const [sortKey, setSortKey] = useState<SortKey>("first_seen");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
+  const sortPreset = sortParamsToPreset(sortKey, sortDir);
+
   const filtered = useMemo(() => {
     const list = filterJobsPortal(jobs, {
-      search: debouncedSearch,
+      search: searchInput,
       companies: selectedCompanies,
       range,
     });
     return sortJobs(list, sortKey, sortDir);
-  }, [jobs, debouncedSearch, selectedCompanies, range, sortKey, sortDir]);
+  }, [jobs, searchInput, selectedCompanies, range, sortKey, sortDir]);
 
   const careersByCompany = useMemo(
     () => buildCompanyCareersMap(scraperCompanies),
@@ -71,7 +71,6 @@ export default function App() {
   };
 
   const handleSortPresetChange = (preset: SortPreset) => {
-    setSortPreset(preset);
     const { key, dir } = sortPresetToParams(preset);
     setSortKey(key);
     setSortDir(dir);
@@ -79,21 +78,10 @@ export default function App() {
 
   const handleColumnSort = (key: SortKey) => {
     if (key === sortKey) {
-      const nextDir = sortDir === "asc" ? "desc" : "asc";
-      setSortDir(nextDir);
-      if (key === "first_seen") {
-        setSortPreset(nextDir === "desc" ? "newest" : "oldest");
-      } else if (key === "company" && nextDir === "asc") {
-        setSortPreset("company-az");
-      }
+      setSortDir(sortDir === "asc" ? "desc" : "asc");
     } else {
       setSortKey(key);
-      const dir: SortDir =
-        key === "first_seen" ? "desc" : key === "company" ? "asc" : "asc";
-      setSortDir(dir);
-      if (key === "first_seen" && dir === "desc") setSortPreset("newest");
-      else if (key === "first_seen" && dir === "asc") setSortPreset("oldest");
-      else if (key === "company") setSortPreset("company-az");
+      setSortDir(key === "first_seen" ? "desc" : "asc");
     }
   };
 

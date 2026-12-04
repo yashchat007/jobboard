@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Reveal } from "@/components/motion/Reveal";
-import { cn } from "@/lib/utils";
+import { cn, pluralize } from "@/lib/utils";
 import type { SortDir, SortKey } from "@/lib/job-stats";
 import type { Job } from "@/types/job";
 
@@ -53,7 +53,9 @@ export function JobsTable({
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle>Currently open</CardTitle>
-            <p className="text-xs text-muted tabular-nums">{jobs.length} rows</p>
+            <p className="text-xs text-muted tabular-nums" data-testid="jobs-row-count">
+              {pluralize(jobs.length, "row")}
+            </p>
           </div>
         </CardHeader>
         <CardContent className="p-0 sm:p-4 sm:pt-0">

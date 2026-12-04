@@ -5,7 +5,11 @@ import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 import { formatLastUpdatedKolkata } from "@/lib/format-datetime";
 import { ScraperCompaniesStrip } from "@/components/ScraperCompaniesStrip";
-import { sortPresetToLabel, type SortPreset } from "@/lib/portal-filters";
+import {
+  SORT_DROPDOWN_PRESETS,
+  sortPresetToLabel,
+  type SortPreset,
+} from "@/lib/portal-filters";
 import type { ScraperCompany } from "@/types/scraper-company";
 
 interface JobPortalHeaderProps {
@@ -43,6 +47,10 @@ export function JobPortalHeader({
 }: JobPortalHeaderProps) {
   const searchRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
+
+  const sortOptions = SORT_DROPDOWN_PRESETS.includes(sortPreset)
+    ? SORT_DROPDOWN_PRESETS
+    : [...SORT_DROPDOWN_PRESETS, sortPreset];
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -85,7 +93,10 @@ export function JobPortalHeader({
             <span className="font-semibold text-accent-num">{filteredCount}</span>
             <span className="text-muted"> of </span>
             <span className="font-semibold text-accent-num">{totalJobs}</span>
-            <span className="text-muted"> roles</span>
+            <span className="text-muted">
+              {" "}
+              {filteredCount === 1 ? "role" : "roles"}
+            </span>
           </p>
           <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-muted">
             Sort
@@ -95,9 +106,11 @@ export function JobPortalHeader({
               className="h-9 rounded-lg border border-border bg-surface px-3 text-xs normal-case tracking-normal text-foreground hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               data-testid="sort-control"
             >
-              <option value="newest">{sortPresetToLabel("newest")}</option>
-              <option value="oldest">{sortPresetToLabel("oldest")}</option>
-              <option value="company-az">{sortPresetToLabel("company-az")}</option>
+              {sortOptions.map((preset) => (
+                <option key={preset} value={preset}>
+                  {sortPresetToLabel(preset)}
+                </option>
+              ))}
             </select>
           </label>
         </div>

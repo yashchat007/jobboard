@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -18,8 +19,10 @@ export function DatePickerField({
   onChange,
   testId,
 }: DatePickerFieldProps) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -39,7 +42,10 @@ export function DatePickerField({
         <Calendar
           mode="single"
           selected={value ?? undefined}
-          onSelect={(d) => onChange(d ?? null)}
+          onSelect={(d) => {
+            onChange(d ?? null);
+            if (d) setOpen(false);
+          }}
           defaultMonth={value ?? new Date()}
         />
       </PopoverContent>
