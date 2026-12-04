@@ -56,7 +56,7 @@ export function KpiSection({
           <LiquidGlass className="h-full" contentClassName="h-full" radius={14}>
             <Card className="h-full border-0 border-t-2 border-accent bg-transparent shadow-none">
               <CardHeader>
-                <CardTitle>{kpi.label}</CardTitle>
+                <CardTitle data-testid={`kpi-label-${i}`}>{kpi.label}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-3xl font-semibold tabular-nums text-accent-num">
@@ -76,7 +76,7 @@ export function KpiSection({
         <LiquidGlass className="h-full" contentClassName="h-full" radius={14}>
           <Card className="h-full border-0 border-t-2 border-accent bg-transparent shadow-none">
           <CardHeader>
-            <CardTitle>Top companies</CardTitle>
+            <CardTitle data-testid="kpi-label-3">Top companies</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {topCompanies.length === 0 ? (

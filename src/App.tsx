@@ -88,7 +88,7 @@ export default function App() {
   return (
     <TooltipProvider delayDuration={200}>
       <div className="relative min-h-dvh bg-base">
-        <div className="canvas-blobs" aria-hidden>
+        <div className="canvas-blobs" data-glass-backdrop aria-hidden>
           <div className="canvas-blob canvas-blob-a" />
           <div className="canvas-blob canvas-blob-b" />
         </div>

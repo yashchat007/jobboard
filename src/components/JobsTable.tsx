@@ -94,6 +94,7 @@ export function JobsTable({
                       <tr
                         key={rowId(job, i)}
                         className="border-b border-border/80 transition-colors hover:bg-accent-tint"
+                        {...(i === 0 ? { "data-testid": "jobs-row-first" } : {})}
                       >
                         <td className="px-3 py-3 font-mono text-xs tabular-nums text-muted">
                           {job.first_seen || "—"}

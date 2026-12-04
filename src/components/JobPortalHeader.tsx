@@ -82,7 +82,10 @@ export function JobPortalHeader({
         data-testid="portal-header"
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-          <h1 className="font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+          <h1
+            className="font-serif text-2xl font-medium tracking-tight text-foreground sm:text-3xl"
+            data-testid="portal-title"
+          >
             {title}
           </h1>
           <p className="font-mono text-xs text-muted tabular-nums">

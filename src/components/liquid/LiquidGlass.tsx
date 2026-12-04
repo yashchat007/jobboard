@@ -31,9 +31,11 @@ export function LiquidGlass({
 
     setUseGlass(true);
 
+    const backdrop = document.querySelector("[data-glass-backdrop]");
     const opts = {
       ...kpiGlassSurface({ radius }),
       refract: refractRef.current ?? undefined,
+      behind: backdrop instanceof HTMLElement ? backdrop : undefined,
       mode: "svg" as const,
     };
 
@@ -66,11 +68,13 @@ export function LiquidGlass({
           aria-hidden
         >
           <div className="ps-glass__refract-inner pointer-events-none">
-            <div className="liquid-scene" />
+            <div className="glass-refract-sampler" aria-hidden />
           </div>
         </div>
       ) : null}
-      <div className={cn("ps-glass__content", contentClassName)}>{children}</div>
+      <div className={cn("ps-glass__content relative z-[5]", contentClassName)}>
+        {children}
+      </div>
     </div>
   );
 }
