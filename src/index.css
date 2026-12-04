@@ -38,7 +38,6 @@
   --frost-fallback: var(--control);
   --hand-glass-border: color-mix(in srgb, var(--c-text) 10%, transparent);
   --hand-glass-highlight: color-mix(in srgb, var(--c-text) 12%, transparent);
-  --muted-glass: color-mix(in srgb, var(--c-text) 70%, var(--c-base));
   --mask-solid: var(--c-base);
 }
 
@@ -57,7 +56,6 @@
   --frost-fallback: var(--control);
   --hand-glass-border: color-mix(in srgb, var(--c-base) 10%, transparent);
   --hand-glass-highlight: color-mix(in srgb, var(--c-base) 12%, transparent);
-  --muted-glass: color-mix(in srgb, var(--c-base) 68%, var(--c-text));
   --mask-solid: var(--c-text);
 }
 
@@ -127,9 +125,6 @@
     color: var(--muted);
   }
 
-  .text-muted-glass {
-    color: var(--muted-glass);
-  }
 
   .text-accent-num {
     color: var(--accent-link);

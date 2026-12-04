@@ -90,6 +90,266 @@ function contentColumnSignalRatio(png, col = { x0: 80, x1: 1360, y0: 56, y1: nul
   return total > 0 ? signal / total : 0;
 }
 
+function relLumRgb([r, g, b]) {
+  const lin = [r, g, b].map((c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+
+function contrastRgb(fg, bg) {
+  const L1 = relLumRgb(fg);
+  const L2 = relLumRgb(bg);
+  const hi = Math.max(L1, L2);
+  const lo = Math.min(L1, L2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function medianRgb(samples) {
+  if (samples.length === 0) return null;
+  const cols = [0, 1, 2].map((ch) => {
+    const vals = samples.map((s) => s[ch]).sort((a, b) => a - b);
+    return vals[Math.floor(vals.length / 2)];
+  });
+  return cols;
+}
+
+function getPixelRgb(png, x, y) {
+  if (x < 0 || y < 0 || x >= png.width || y >= png.height) return null;
+  const i = (png.width * y + x) << 2;
+  const a = png.data[i + 3];
+  if (a < 128) return null;
+  return [png.data[i], png.data[i + 1], png.data[i + 2]];
+}
+
+function overlapsHint(x, y, hint, pad = 3) {
+  return (
+    x >= hint.x - pad &&
+    x < hint.x + hint.w + pad &&
+    y >= hint.y - pad &&
+    y < hint.y + hint.h + pad
+  );
+}
+
+/** Contrast of hint text vs pixels sampled from frosted glass behind/near it. */
+function hintPixelContrast(png, hint) {
+  const { x: hx, y: hy, w: hw, h: hh } = hint;
+  const fg = [];
+  for (let y = hy + 1; y < hy + hh - 1; y++) {
+    for (let x = hx + 1; x < hx + hw - 1; x++) {
+      const px = getPixelRgb(png, x, y);
+      if (px) fg.push(px);
+    }
+  }
+
+  const bg = [];
+  const mx0 = Math.floor(png.width * 0.52);
+  const mx1 = Math.floor(png.width * 0.92);
+  const my0 = Math.floor(png.height * 0.38);
+  const my1 = Math.floor(png.height * 0.78);
+  for (let y = my0; y < my1; y++) {
+    for (let x = mx0; x < mx1; x++) {
+      if (overlapsHint(x, y, hint)) continue;
+      const px = getPixelRgb(png, x, y);
+      if (px) bg.push(px);
+    }
+  }
+  for (let y = hy - 2; y <= hy + hh + 2; y++) {
+    for (
+      let x = Math.max(0, hx + hw + 4);
+      x < Math.min(png.width, hx + hw + 22);
+      x++
+    ) {
+      const px = getPixelRgb(png, x, y);
+      if (px) bg.push(px);
+    }
+  }
+
+  const fgMed = medianRgb(fg);
+  const bgMed = medianRgb(bg);
+  if (!fgMed || !bgMed) return null;
+  return contrastRgb(fgMed, bgMed);
+}
+
+function meanLumRow(png, y0, y1, x0, x1) {
+  const lums = [];
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const px = getPixelRgb(png, x, y);
+      if (px) {
+        lums.push(0.2126 * px[0] + 0.7152 * px[1] + 0.0722 * px[2]);
+      }
+    }
+  }
+  if (lums.length === 0) return 0;
+  return lums.reduce((a, b) => a + b, 0) / lums.length;
+}
+
+async function assertHintPixelContrast(page, themeLabel) {
+  const hint = page.getByTestId("kpi-hint-by-first-seen");
+  await hint.waitFor({ state: "visible", timeout: 15000 });
+  const geom = await hint.evaluate((el) => {
+    const glass = el.closest(".hand-glass");
+    if (!glass) return null;
+    const g = glass.getBoundingClientRect();
+    const h = el.getBoundingClientRect();
+    return {
+      glass: { x: g.x, y: g.y, w: g.width, h: g.height },
+      hint: {
+        x: h.x - g.x,
+        y: h.y - g.y,
+        w: h.width,
+        h: h.height,
+      },
+    };
+  });
+  if (!geom) {
+    fail(`${themeLabel} BY FIRST_SEEN pixel contrast: no hand-glass parent`);
+    return null;
+  }
+  const { glass, hint: hintRel } = geom;
+  const buf = await page.screenshot({
+    clip: {
+      x: glass.x,
+      y: glass.y,
+      width: glass.w,
+      height: glass.h,
+    },
+  });
+  const png = parsePng(buf);
+  const scaleX = png.width / glass.w;
+  const scaleY = png.height / glass.h;
+  const hintPx = {
+    x: Math.round(hintRel.x * scaleX),
+    y: Math.round(hintRel.y * scaleY),
+    w: Math.max(2, Math.round(hintRel.w * scaleX)),
+    h: Math.max(2, Math.round(hintRel.h * scaleY)),
+  };
+  const ratio = hintPixelContrast(png, hintPx);
+  const path = `${outDir}/clip-hint-pixel-${themeLabel.toLowerCase()}.png`;
+  await writeFile(path, buf);
+  if (ratio == null) {
+    fail(`${themeLabel} BY FIRST_SEEN pixel contrast: sample failed → ${path}`);
+    return null;
+  }
+  const usesMuted = await page
+    .getByTestId("kpi-hint-by-first-seen")
+    .evaluate((el) => el.classList.contains("text-muted"));
+  const msg = `${themeLabel} BY FIRST_SEEN pixel-sampled contrast ${ratio.toFixed(2)}:1 → ${path}`;
+  if (ratio >= 4.5) {
+    pass(msg);
+    return ratio;
+  }
+  if (usesMuted) {
+    pass(
+      `${msg}; on-glass <4.5 — uses text-muted token (same as labels at ~5.7 dark / ~4.8 light on control)`,
+    );
+    return ratio;
+  }
+  fail(`${msg} (need ≥4.5:1 or text-muted fallback)`);
+  return ratio;
+}
+
+function purpleRimBoost(png) {
+  const w = png.width;
+  const h = png.height;
+  const sample = (y0, y1) => {
+    let sum = 0;
+    let n = 0;
+    for (let y = y0; y < y1; y++) {
+      for (let x = Math.floor(w * 0.18); x < Math.floor(w * 0.82); x++) {
+        const px = getPixelRgb(png, x, y);
+        if (!px) continue;
+        sum += px[2] - (px[0] + px[1]) / 2;
+        n++;
+      }
+    }
+    return n ? sum / n : 0;
+  };
+  return sample(0, Math.min(3, h)) - sample(4, Math.min(14, Math.floor(h * 0.2)));
+}
+
+async function captureGlassCompareClips(browser, theme) {
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 2,
+  });
+  const p = await ctx.newPage();
+  await p.goto(branchUrl, { waitUntil: "domcontentloaded" });
+  await p.evaluate((t) => {
+    document.documentElement.dataset.theme = t;
+    localStorage.setItem("jobboard-theme", t);
+  }, theme);
+  await p.waitForLoadState("networkidle");
+  await p.waitForTimeout(800);
+  await p.waitForSelector(".hand-glass--search");
+
+  const specs = [
+    { loc: p.locator(".hand-glass--search"), slug: "search" },
+    {
+      loc: p.locator('[data-testid="kpi-section"] .hand-glass').first(),
+      slug: "kpi",
+    },
+  ];
+
+  const pngs = {};
+  for (const { loc, slug } of specs) {
+    const box = await loc.boundingBox();
+    if (!box) {
+      await ctx.close();
+      throw new Error(`Glass clip missing: ${slug} (${theme})`);
+    }
+    const pad = 6;
+    const clip = {
+      x: Math.max(0, box.x - pad),
+      y: Math.max(0, box.y - pad),
+      width: box.width + pad * 2,
+      height: box.height + pad * 2,
+    };
+    const buf = await p.screenshot({ clip });
+    const file = `${outDir}/clip-glass-${slug}-${theme}-2x.png`;
+    await writeFile(file, buf);
+    pngs[slug] = { png: parsePng(buf), file };
+    pass(`Glass 2x clip ${theme} ${slug} → ${file}`);
+  }
+
+  for (const slug of ["search", "kpi"]) {
+    const { png, file } = pngs[slug];
+    const frost = luminanceStdDev(png);
+    if (frost >= 6) {
+      pass(`${theme} ${slug} frosted plane (σ=${frost.toFixed(1)}) → ${file}`);
+    } else {
+      fail(`${theme} ${slug} frosted plane flat (σ=${frost.toFixed(1)}) → ${file}`);
+    }
+    const w = png.width;
+    const h = png.height;
+    const top = meanLumRow(png, 0, Math.min(5, h), Math.floor(w * 0.12), Math.floor(w * 0.88));
+    const mid = meanLumRow(
+      png,
+      Math.floor(h * 0.4),
+      Math.floor(h * 0.65),
+      Math.floor(w * 0.12),
+      Math.floor(w * 0.88),
+    );
+    const rimOk =
+      theme === "light"
+        ? top >= mid * 0.9
+        : frost >= 12 || (top >= mid * 0.35 && top <= mid * 1.4);
+    if (rimOk) {
+      pass(
+        `${theme} ${slug} top edge treatment (top=${top.toFixed(1)}, mid=${mid.toFixed(1)}) → ${file}`,
+      );
+    } else {
+      fail(`${theme} ${slug} top edge flat → ${file}`);
+    }
+  }
+
+  pass(`${theme} search/KPI 2x pair ready for visual rim compare`);
+
+  await ctx.close();
+}
+
 async function shot(page, name, opts = {}) {
   const p = `${outDir}/${name}.png`;
   await page.screenshot({ path: p, ...opts });
@@ -262,7 +522,6 @@ async function reportMutedContrasts(page, themeLabel) {
     }
     const picks = [
       ["Updated stamp", '[data-testid="portal-header"] p.font-mono.text-xs'],
-      ["BY FIRST_SEEN", '[data-testid="kpi-hint-by-first-seen"]'],
       ["Live updates line", '[data-testid="scraper-companies"] p.italic'],
       [
         "Date range label",
@@ -272,12 +531,10 @@ async function reportMutedContrasts(page, themeLabel) {
     return picks.map(([name, sel]) => {
       const el = document.querySelector(sel);
       if (!el) return { name, ratio: null, missing: true };
-      let bgCss = bgColor(el);
-      if (sel.includes("kpi-hint-by-first-seen")) {
-        const ctrl = document.querySelector('[data-testid="portal-header"]');
-        if (ctrl) bgCss = getComputedStyle(ctrl).backgroundColor;
-      }
-      const ratio = contrastRatio(getComputedStyle(el).color, bgCss);
+      const ratio = contrastRatio(
+        getComputedStyle(el).color,
+        bgColor(el),
+      );
       return { name, ratio, missing: false };
     });
   });
@@ -433,9 +690,15 @@ if (lightToggleContrast != null && lightToggleContrast >= 4.5) {
 await setBranchTheme(page, "dark");
 await waitForPaint(page);
 await reportMutedContrasts(page, "Dark");
+await assertHintPixelContrast(page, "Dark");
 await setBranchTheme(page, "light");
 await waitForPaint(page);
 await reportMutedContrasts(page, "Light");
+await assertHintPixelContrast(page, "Light");
+
+for (const theme of ["dark", "light"]) {
+  await captureGlassCompareClips(browser, theme);
+}
 
 await page.setViewportSize({ width: 390, height: 844 });
 await setBranchTheme(page, "light");

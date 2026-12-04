@@ -70,7 +70,7 @@ export function KpiSection({
                   </p>
                   {kpi.hint ? (
                     <p
-                      className="mt-1 font-mono text-[10px] uppercase text-muted-glass"
+                      className="mt-1 font-mono text-[10px] uppercase text-muted"
                       data-testid="kpi-hint-by-first-seen"
                     >
                       {kpi.hint}
