@@ -1,4 +1,6 @@
 import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { CompanyCareersLink } from "@/components/CompanyCareersLink";
+import { CompanyFilterButton } from "@/components/CompanyFilterButton";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +15,8 @@ interface JobsTableProps {
   sortKey: SortKey;
   sortDir: SortDir;
   onSort: (key: SortKey) => void;
-  onCompanyClick: (company: string) => void;
+  careersUrlFor: (company: string) => string | null;
+  onCompanyFilter: (company: string) => void;
   activeCompany: string | null;
 }
 
@@ -38,7 +41,8 @@ export function JobsTable({
   sortKey,
   sortDir,
   onSort,
-  onCompanyClick,
+  careersUrlFor,
+  onCompanyFilter,
   activeCompany,
 }: JobsTableProps) {
   const rowId = (j: Job, i: number) => `${j.company}-${j.title}-${i}`;
@@ -48,7 +52,7 @@ export function JobsTable({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>All listings</CardTitle>
+            <CardTitle>Currently open</CardTitle>
             <p className="text-xs text-muted tabular-nums">{jobs.length} rows</p>
           </div>
         </CardHeader>
@@ -90,17 +94,34 @@ export function JobsTable({
                           {job.first_seen || "—"}
                         </td>
                         <td className="px-3 py-3">
-                          <button
-                            type="button"
-                            onClick={() => onCompanyClick(job.company)}
-                            className={cn(
-                              "inline-flex items-center gap-2 text-left hover:underline",
-                              activeCompany === job.company && "font-medium",
-                            )}
-                          >
+                          <div className="inline-flex items-center gap-1">
                             <CompanyLogo job={job} size={28} />
-                            {job.company}
-                          </button>
+                            {careersUrlFor(job.company) ? (
+                              <CompanyCareersLink
+                                href={careersUrlFor(job.company)!}
+                                company={job.company}
+                                className={cn(
+                                  activeCompany === job.company && "font-medium",
+                                )}
+                              >
+                                {job.company}
+                              </CompanyCareersLink>
+                            ) : (
+                              <span
+                                className={cn(
+                                  activeCompany === job.company && "font-medium",
+                                )}
+                              >
+                                {job.company}
+                              </span>
+                            )}
+                            <CompanyFilterButton
+                              company={job.company}
+                              active={activeCompany === job.company}
+                              onToggle={onCompanyFilter}
+                              size="sm"
+                            />
+                          </div>
                         </td>
                         <td className="px-3 py-3">
                           <span className="link-accent font-medium">{job.title}</span>
@@ -149,14 +170,29 @@ export function JobsTable({
                         <p className="font-mono text-[10px] uppercase text-muted tabular-nums">
                           {job.first_seen || "—"}
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => onCompanyClick(job.company)}
-                          className="mt-1 flex items-center gap-2 text-sm font-medium"
-                        >
+                        <div className="mt-1 flex items-center gap-1">
                           <CompanyLogo job={job} size={28} />
-                          {job.company}
-                        </button>
+                          {careersUrlFor(job.company) ? (
+                            <CompanyCareersLink
+                              href={careersUrlFor(job.company)!}
+                              company={job.company}
+                              className={cn(
+                                "text-sm font-medium",
+                                activeCompany === job.company && "font-semibold",
+                              )}
+                            >
+                              {job.company}
+                            </CompanyCareersLink>
+                          ) : (
+                            <span className="text-sm font-medium">{job.company}</span>
+                          )}
+                          <CompanyFilterButton
+                            company={job.company}
+                            active={activeCompany === job.company}
+                            onToggle={onCompanyFilter}
+                            size="sm"
+                          />
+                        </div>
                         <p className="link-accent mt-1 text-sm font-medium">
                           {job.title}
                         </p>

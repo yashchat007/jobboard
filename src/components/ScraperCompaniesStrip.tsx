@@ -1,3 +1,4 @@
+import { CompanyFilterButton } from "@/components/CompanyFilterButton";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { jobStubForScraperCompany } from "@/lib/scraper-company";
 import { cn } from "@/lib/utils";
@@ -7,14 +8,16 @@ interface ScraperCompaniesStripProps {
   companies: ScraperCompany[];
   loading: boolean;
   activeCompany: string | null;
-  onCompanyClick: (company: string) => void;
+  careersUrlFor: (company: string) => string | null;
+  onCompanyFilter: (company: string) => void;
 }
 
 export function ScraperCompaniesStrip({
   companies,
   loading,
   activeCompany,
-  onCompanyClick,
+  careersUrlFor,
+  onCompanyFilter,
 }: ScraperCompaniesStripProps) {
   if (!loading && companies.length === 0) {
     return null;
@@ -31,27 +34,50 @@ export function ScraperCompaniesStrip({
         <ul className="mt-3 flex flex-wrap gap-2" role="list">
           {companies.map((entry) => {
             const active = activeCompany === entry.name;
+            const careersUrl = careersUrlFor(entry.name);
             return (
               <li key={entry.name}>
-                <button
-                  type="button"
-                  onClick={() => onCompanyClick(entry.name)}
+                <div
                   className={cn(
-                    "inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-left text-xs text-foreground transition-colors",
-                    "hover:border-accent/50 hover:bg-accent-tint",
+                    "inline-flex max-w-full items-center gap-0.5 rounded-full border border-border bg-surface py-1 pl-2.5 pr-1 text-left text-xs text-foreground transition-colors",
                     active && "border-accent bg-accent-tint-strong ring-1 ring-accent/40",
                   )}
-                  aria-pressed={active}
                   data-testid={`scraper-company-${entry.name}`}
                 >
-                  <CompanyLogo
-                    job={jobStubForScraperCompany(entry)}
+                  {careersUrl ? (
+                    <a
+                      href={careersUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-accent inline-flex min-w-0 items-center gap-1.5 rounded-full pr-1 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      data-testid={`careers-link-${entry.name}`}
+                    >
+                      <CompanyLogo
+                        job={jobStubForScraperCompany(entry)}
+                        company={entry.name}
+                        size={18}
+                        className="rounded-md"
+                      />
+                      <span className="truncate">{entry.name}</span>
+                    </a>
+                  ) : (
+                    <span className="inline-flex min-w-0 items-center gap-1.5 pr-1">
+                      <CompanyLogo
+                        job={jobStubForScraperCompany(entry)}
+                        company={entry.name}
+                        size={18}
+                        className="rounded-md"
+                      />
+                      <span className="truncate">{entry.name}</span>
+                    </span>
+                  )}
+                  <CompanyFilterButton
                     company={entry.name}
-                    size={18}
-                    className="rounded-md"
+                    active={active}
+                    onToggle={onCompanyFilter}
+                    size="sm"
                   />
-                  <span className="truncate">{entry.name}</span>
-                </button>
+                </div>
               </li>
             );
           })}

@@ -19,6 +19,10 @@ import {
   type SortKey,
 } from "@/lib/job-stats";
 import {
+  buildCompanyCareersMap,
+  getCompanyCareersUrl,
+} from "@/lib/company-careers";
+import {
   filterJobsPortal,
   sortPresetToParams,
   type SortPreset,
@@ -48,13 +52,16 @@ export default function App() {
     return sortJobs(list, sortKey, sortDir);
   }, [jobs, debouncedSearch, selectedCompanies, range, sortKey, sortDir]);
 
+  const careersByCompany = useMemo(
+    () => buildCompanyCareersMap(scraperCompanies),
+    [scraperCompanies],
+  );
+
+  const careersUrlFor = (company: string) =>
+    getCompanyCareersUrl(company, careersByCompany);
+
   const activeCompany =
     selectedCompanies.length === 1 ? selectedCompanies[0] : null;
-
-  const drillCompany = (company: string) => {
-    setSelectedCompanies([company]);
-    setSearchInput("");
-  };
 
   const toggleCompanyFilter = (company: string) => {
     setSelectedCompanies((prev) =>
@@ -130,6 +137,7 @@ export default function App() {
                 scraperCompanies={scraperCompanies}
                 scraperCompaniesLoading={scraperCompaniesLoading}
                 activeCompany={activeCompany}
+                careersUrlFor={careersUrlFor}
                 onCompanyFilterClick={toggleCompanyFilter}
               />
 
@@ -140,7 +148,8 @@ export default function App() {
                 missingLocation={countMissingLocation(filtered)}
                 topCompanies={topCompanies(filtered, 5)}
                 activeCompany={activeCompany}
-                onCompanyClick={drillCompany}
+                careersUrlFor={careersUrlFor}
+                onCompanyFilter={toggleCompanyFilter}
               />
 
               <DateRangeBar
@@ -154,7 +163,8 @@ export default function App() {
                 sortKey={sortKey}
                 sortDir={sortDir}
                 onSort={handleColumnSort}
-                onCompanyClick={drillCompany}
+                careersUrlFor={careersUrlFor}
+                onCompanyFilter={toggleCompanyFilter}
                 activeCompany={activeCompany}
               />
             </div>

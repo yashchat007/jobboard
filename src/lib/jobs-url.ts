@@ -1,4 +1,4 @@
-/** Live listings on GitHub Pages: read from `main` after each cron run (no redeploy). */
+/** Currently open roles on GitHub Pages: read from `main` after each cron run (no redeploy). */
 const LIVE_JOBS_URL =
   "https://raw.githubusercontent.com/yashchat007/jobboard/main/jobs.json";
 

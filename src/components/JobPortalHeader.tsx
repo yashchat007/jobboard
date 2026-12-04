@@ -21,6 +21,7 @@ interface JobPortalHeaderProps {
   scraperCompanies: ScraperCompany[];
   scraperCompaniesLoading: boolean;
   activeCompany: string | null;
+  careersUrlFor: (company: string) => string | null;
   onCompanyFilterClick: (company: string) => void;
 }
 
@@ -37,6 +38,7 @@ export function JobPortalHeader({
   scraperCompanies,
   scraperCompaniesLoading,
   activeCompany,
+  careersUrlFor,
   onCompanyFilterClick,
 }: JobPortalHeaderProps) {
   const searchRef = useRef<HTMLInputElement>(null);
@@ -137,7 +139,8 @@ export function JobPortalHeader({
           companies={scraperCompanies}
           loading={scraperCompaniesLoading}
           activeCompany={activeCompany}
-          onCompanyClick={onCompanyFilterClick}
+          careersUrlFor={careersUrlFor}
+          onCompanyFilter={onCompanyFilterClick}
         />
       </section>
     </Reveal>

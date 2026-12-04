@@ -23,7 +23,7 @@ export function DateRangeBar({
             First seen range
           </p>
           <p className="mt-1 text-xs text-muted">
-            Narrows KPIs and listings together
+            Narrows KPIs and currently open roles together
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

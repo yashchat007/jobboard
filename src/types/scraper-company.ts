@@ -3,5 +3,6 @@ export interface ScraperCompany {
   type: string;
   url?: string;
   host?: string;
+  site?: string;
   slug?: string;
 }
