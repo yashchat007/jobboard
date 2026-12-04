@@ -8,9 +8,9 @@ export function SiteTopBar() {
       data-testid="site-top-bar"
     >
       <p className="min-w-0 flex-1 truncate font-mono text-[10px] uppercase tracking-wide text-topbar/90 sm:text-[11px]">
-        <span className="sm:hidden">SWE interns · every 6h</span>
+        <span className="sm:hidden">SWE interns · ~4×/day</span>
         <span className="hidden sm:inline">
-          India SWE intern openings · refreshed every 6h
+          India SWE intern openings · refreshed ~4× a day
         </span>
       </p>
       <ThemeToggle />
