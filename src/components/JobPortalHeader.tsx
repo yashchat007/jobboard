@@ -1,4 +1,4 @@
-import { LiquidGlass } from "@/components/liquid/LiquidGlass";
+import { HandGlass } from "@/components/handglass/HandGlass";
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -118,7 +118,7 @@ export function JobPortalHeader({
             </select>
           </label>
         </div>
-        <LiquidGlass className="mt-4 rounded-xl" contentClassName="p-0" radius={12}>
+        <HandGlass className="mt-4 rounded-xl">
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
@@ -153,7 +153,7 @@ export function JobPortalHeader({
             </span>
           )}
         </div>
-        </LiquidGlass>
+        </HandGlass>
         <ScraperCompaniesStrip
           companies={scraperCompanies}
           loading={scraperCompaniesLoading}

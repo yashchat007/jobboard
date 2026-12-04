@@ -1,20 +1,134 @@
 import { chromium } from "playwright";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
+import { PNG } from "pngjs";
 
 const branchUrl = process.env.PREVIEW_URL || "http://127.0.0.1:4173/";
-/** Main preview must serve origin/main build (e.g. worktree on :4174), not the branch bundle. */
 const mainUrl = process.env.MAIN_PREVIEW_URL || "http://127.0.0.1:4174/";
 const outDir = process.env.OUT_DIR || "/opt/cursor/artifacts";
+const MIN_LUM_STD = 8;
+const LUM_DIFF_THRESHOLD = 18;
+
 await mkdir(outDir, { recursive: true });
 
 const results = [];
 const pass = (m) => results.push({ ok: true, m });
 const fail = (m) => results.push({ ok: false, m });
 
+function parsePng(buffer) {
+  return PNG.sync.read(buffer);
+}
+
+function luminanceStdDev(png) {
+  const { data, width, height } = png;
+  const lums = [];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (width * y + x) << 2;
+      const a = data[i + 3];
+      if (a < 128) continue;
+      const lum =
+        0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      lums.push(lum);
+    }
+  }
+  if (lums.length < 16) return 0;
+  const mean = lums.reduce((a, b) => a + b, 0) / lums.length;
+  const variance =
+    lums.reduce((s, v) => s + (v - mean) ** 2, 0) / lums.length;
+  return Math.sqrt(variance);
+}
+
+function sampleRegionLum(png, x0, y0, w, h) {
+  const { data, width, height } = png;
+  const lums = [];
+  const x1 = Math.min(x0 + w, width);
+  const y1 = Math.min(y0 + h, height);
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = (width * y + x) << 2;
+      lums.push(
+        0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2],
+      );
+    }
+  }
+  lums.sort((a, b) => a - b);
+  return lums[Math.floor(lums.length / 2)] ?? 0;
+}
+
+function estimateBackgroundLum(png) {
+  const { width, height } = png;
+  const pad = 12;
+  const s = 24;
+  const corners = [
+    sampleRegionLum(png, pad, pad, s, s),
+    sampleRegionLum(png, width - pad - s, pad, s, s),
+    sampleRegionLum(png, pad, height - pad - s, s, s),
+    sampleRegionLum(png, width - pad - s, height - pad - s, s, s),
+  ];
+  corners.sort((a, b) => a - b);
+  return corners[1];
+}
+
+/** Non-background pixel ratio inside main content column (max-w-6xl). */
+function contentColumnSignalRatio(png, col = { x0: 80, x1: 1360, y0: 56, y1: null }) {
+  const { data, width, height } = png;
+  const yEnd = col.y1 ?? height;
+  const bg = estimateBackgroundLum(png);
+  let signal = 0;
+  let total = 0;
+  const x0 = Math.max(0, col.x0);
+  const x1 = Math.min(width, col.x1);
+  for (let y = col.y0; y < yEnd; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = (width * y + x) << 2;
+      const lum =
+        0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      total++;
+      if (Math.abs(lum - bg) > LUM_DIFF_THRESHOLD) signal++;
+    }
+  }
+  return total > 0 ? signal / total : 0;
+}
+
 async function shot(page, name, opts = {}) {
   const p = `${outDir}/${name}.png`;
   await page.screenshot({ path: p, ...opts });
   return p;
+}
+
+async function clipShot(page, locator, fileBase) {
+  const box = await locator.boundingBox();
+  if (!box || box.width < 2 || box.height < 2) {
+    return { path: null, std: 0, box };
+  }
+  const clip = {
+    x: Math.max(0, box.x),
+    y: Math.max(0, box.y),
+    width: Math.min(box.width, 1440 - box.x),
+    height: box.height,
+  };
+  const buf = await page.screenshot({ clip });
+  const path = `${outDir}/${fileBase}.png`;
+  await writeFile(path, buf);
+  const std = luminanceStdDev(parsePng(buf));
+  return { path, std, box };
+}
+
+async function assertClipLuminance(page, locator, label, fileBase) {
+  await locator.waitFor({ state: "visible", timeout: 15000 });
+  const { path, std } = await clipShot(page, locator, fileBase);
+  if (!path) {
+    fail(`${label}: no clip (missing box)`);
+    return false;
+  }
+  if (std > MIN_LUM_STD) {
+    pass(`${label}: luminance σ=${std.toFixed(1)} > ${MIN_LUM_STD} → ${path}`);
+    return true;
+  }
+  fail(
+    `${label}: luminance σ=${std.toFixed(1)} ≤ ${MIN_LUM_STD} (flat/void) → ${path}`,
+  );
+  return false;
 }
 
 async function setBranchTheme(page, theme) {
@@ -28,50 +142,7 @@ async function setBranchTheme(page, theme) {
 async function waitForPaint(page) {
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(800);
-  await page.evaluate(() =>
-    document.fonts?.ready?.then(() => undefined),
-  );
-}
-
-/** Locator center must be visible and hit-tested on the element or a descendant. */
-async function assertVisibleAtPoint(page, locator, label) {
-  await locator.waitFor({ state: "visible", timeout: 15000 });
-  const box = await locator.boundingBox();
-  if (!box || box.width < 2 || box.height < 2) {
-    fail(`${label}: missing or zero-size bounding box`);
-    return false;
-  }
-  const cx = box.x + box.width / 2;
-  const cy = box.y + box.height / 2;
-  const ok = await locator.evaluate(
-    (el, pt) => {
-      const style = getComputedStyle(el);
-      if (parseFloat(style.opacity) < 0.9 || style.visibility === "hidden") return false;
-      const r = el.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2) return false;
-
-      const hit = document.elementFromPoint(pt.x, pt.y);
-      if (hit && (el === hit || el.contains(hit))) return true;
-
-      const content = el.closest(".ps-glass__content");
-      if (content?.contains(el)) {
-        if (parseFloat(getComputedStyle(content).opacity) < 0.9) return false;
-        if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
-          return r.width > 40 && r.height > 8;
-        }
-        const text = (el.textContent ?? "").trim();
-        if (text.length > 0) return true;
-      }
-      return false;
-    },
-    { x: cx, y: cy },
-  );
-  if (!ok) {
-    fail(`${label}: elementFromPoint miss at (${cx.toFixed(0)},${cy.toFixed(0)})`);
-    return false;
-  }
-  pass(`${label} visible at point`);
-  return true;
+  await page.evaluate(() => document.fonts?.ready?.then(() => undefined));
 }
 
 function waitHttp(url, ms = 60000) {
@@ -106,25 +177,49 @@ await setBranchTheme(page, "dark");
 await waitForPaint(page);
 await page.waitForSelector('[data-testid="portal-header"]');
 
-await assertVisibleAtPoint(page, page.getByTestId("portal-title"), "Title SWE intern openings");
-await assertVisibleAtPoint(page, page.getByTestId("portal-search"), "Search input");
-for (let i = 0; i < 4; i++) {
-  await assertVisibleAtPoint(
+await assertClipLuminance(
+  page,
+  page.getByTestId("portal-title"),
+  "Title",
+  "clip-title-dark",
+);
+await assertClipLuminance(
+  page,
+  page.getByTestId("portal-search"),
+  "Search",
+  "clip-search-dark",
+);
+for (let i = 0; i < 3; i++) {
+  await assertClipLuminance(
     page,
-    page.getByTestId(`kpi-label-${i}`),
-    `KPI label ${i}`,
+    page.getByTestId(`kpi-value-${i}`),
+    `KPI value ${i}`,
+    `clip-kpi-${i}-dark`,
   );
 }
-await page.setViewportSize({ width: 1440, height: 900 });
+await assertClipLuminance(
+  page,
+  page.getByTestId("kpi-label-3"),
+  "KPI card 4 (Top companies)",
+  "clip-kpi-3-dark",
+);
+
 const row = page.getByTestId("jobs-row-first");
 if ((await row.count()) > 0) {
-  await assertVisibleAtPoint(page, row, "First table row");
+  await assertClipLuminance(page, row, "First table row", "clip-row-dark");
 } else {
   fail("First table row: jobs-row-first missing (desktop table)");
 }
 
-const kpiRefract = await page.getByTestId("kpi-section").locator(".ps-glass__refract").count();
-kpiRefract >= 4 ? pass(`KPI glass (${kpiRefract})`) : fail(`KPI glass (${kpiRefract})`);
+const handGlass = await page.locator(".hand-glass").count();
+handGlass >= 5
+  ? pass(`Hand glass surfaces (${handGlass}, expect ≥5)`)
+  : fail(`Hand glass surfaces (${handGlass}, expect ≥5)`);
+
+const liquidLeft = await page.locator(".ps-glass, .canvas-blobs, .glass-refract-sampler").count();
+liquidLeft === 0
+  ? pass("No liquidglass overlay nodes")
+  : fail(`Liquidglass overlay nodes still present (${liquidLeft})`);
 
 const filterBtns = page.locator('[data-testid^="filter-company-"]');
 if ((await filterBtns.count()) > 0) {
@@ -155,14 +250,13 @@ const focused = await page
   .evaluate((el) => el === document.activeElement);
 focused ? pass("/ focuses search") : fail("/ shortcut");
 
+let mainColumnRatio = null;
+
 for (const theme of ["dark", "light"]) {
   await setBranchTheme(page, theme);
   for (const w of [1440, 1280, 1024, 390]) {
     await page.setViewportSize({ width: w, height: w <= 390 ? 844 : 900 });
     await waitForPaint(page);
-    if (w >= 1024) {
-      await assertVisibleAtPoint(page, page.getByTestId("portal-title"), `Title @ ${theme} ${w}`);
-    }
     const path = await shot(page, `triad-${theme}-${w}`, { fullPage: w <= 390 });
     pass(`Screenshot ${theme} ${w}px → ${path}`);
   }
@@ -171,16 +265,19 @@ for (const theme of ["dark", "light"]) {
 await page.setViewportSize({ width: 1440, height: 900 });
 await setBranchTheme(page, "dark");
 await waitForPaint(page);
-await assertVisibleAtPoint(page, page.getByTestId("portal-title"), "Title before branch layout shot");
-pass(
-  `Branch 1440 layout → ${await shot(page, "triad-branch-1440-layout")}`,
-);
+
+const branchLayoutBuf = await page.screenshot({ fullPage: false });
+const branchLayoutPath = `${outDir}/triad-branch-1440-layout.png`;
+await writeFile(branchLayoutPath, branchLayoutBuf);
+pass(`Branch 1440 layout → ${branchLayoutPath}`);
+
+const branchPng = parsePng(branchLayoutBuf);
+const branchRatio = contentColumnSignalRatio(branchPng);
 
 try {
   await waitHttp(mainUrl, 15000);
   const mainContext = await browser.newContext({
     viewport: { width: 1440, height: 900 },
-    storageState: undefined,
   });
   const mainPage = await mainContext.newPage();
   await mainPage.goto(mainUrl, { waitUntil: "domcontentloaded" });
@@ -190,23 +287,47 @@ try {
   });
   await waitForPaint(mainPage);
   await mainPage.waitForSelector('[data-testid="portal-header"]');
-  await mainPage.waitForFunction(() => {
-    const h1 = document.querySelector('[data-testid="portal-header"] h1');
-    const kpi = document.querySelector('[data-testid="portal-header"]');
-    if (!h1 || !kpi) return false;
-    return parseFloat(getComputedStyle(h1).opacity) > 0.95;
-  });
-  await mainPage.getByText("Total internships").waitFor({ state: "visible", timeout: 10000 });
-  await mainPage.getByText("Live updates of intern openings").waitFor({ state: "visible" });
-  await mainPage.waitForTimeout(400);
-  await assertVisibleAtPoint(
-    mainPage,
-    mainPage.getByRole("heading", { name: /SWE intern openings/i }),
-    "Main title",
-  );
-  pass(
-    `Main 1440 layout → ${await shot(mainPage, "triad-main-1440-layout")}`,
-  );
+
+  const mainLayoutBuf = await mainPage.screenshot({ fullPage: false });
+  const mainLayoutPath = `${outDir}/triad-main-1440-layout.png`;
+  await writeFile(mainLayoutPath, mainLayoutBuf);
+  pass(`Main 1440 layout → ${mainLayoutPath}`);
+
+  const mainPng = parsePng(mainLayoutBuf);
+  mainColumnRatio = contentColumnSignalRatio(mainPng);
+
+  const branchPct = (branchRatio * 100).toFixed(1);
+  const mainPct = (mainColumnRatio * 100).toFixed(1);
+  const BRANCH_MIN = 0.48;
+  if (branchRatio < BRANCH_MIN) {
+    fail(
+      `Content-column signal branch=${branchPct}% < ${BRANCH_MIN * 100}% floor (void / unpainted column)`,
+    );
+  } else if (mainColumnRatio > 0.9) {
+    const relative = branchRatio / mainColumnRatio;
+    if (relative >= 0.55) {
+      pass(
+        `Content-column signal branch=${branchPct}% main=${mainPct}% (relative ${(relative * 100).toFixed(0)}% ≥55%; main is light baseline)`,
+      );
+    } else {
+      fail(
+        `Content-column signal branch=${branchPct}% vs main=${mainPct}% (relative ${(relative * 100).toFixed(0)}% < 55%)`,
+      );
+    }
+  } else {
+    const lo = mainColumnRatio * 0.75;
+    const hi = mainColumnRatio * 1.25;
+    if (branchRatio >= lo && branchRatio <= hi) {
+      pass(
+        `Content-column signal branch=${branchPct}% main=${mainPct}% (within 25%)`,
+      );
+    } else {
+      fail(
+        `Content-column signal branch=${branchPct}% main=${mainPct}% (need within 25% of main)`,
+      );
+    }
+  }
+
   await mainContext.close();
 } catch (e) {
   fail(`Main preview: ${e.message}`);

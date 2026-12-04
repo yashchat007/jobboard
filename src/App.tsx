@@ -4,6 +4,7 @@ import { JobPortalHeader } from "@/components/JobPortalHeader";
 import { JobsTable } from "@/components/JobsTable";
 import { KpiSection } from "@/components/KpiSection";
 import { LoadingState } from "@/components/LoadingState";
+import { HandGlassFilterDefs } from "@/components/handglass/HandGlassFilterDefs";
 import { SiteTopBar } from "@/components/SiteTopBar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useJobs } from "@/hooks/useJobs";
@@ -87,13 +88,10 @@ export default function App() {
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="relative min-h-dvh bg-base">
-        <div className="canvas-blobs" data-glass-backdrop aria-hidden>
-          <div className="canvas-blob canvas-blob-a" />
-          <div className="canvas-blob canvas-blob-b" />
-        </div>
+      <div className="min-h-dvh bg-base">
+        <HandGlassFilterDefs />
         <SiteTopBar />
-        <div className="relative z-[1] mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
           {loading ? (
             <div className="mt-2">
               <LoadingState />
