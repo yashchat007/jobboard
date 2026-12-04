@@ -1,0 +1,53 @@
+[
+  {
+    "name": "Google",
+    "type": "html",
+    "url": "https://www.google.com/about/careers/applications/jobs/results/?q=software%20engineer%20intern&location=India",
+    "parser": "google_af"
+  },
+  {
+    "name": "Meta",
+    "type": "html",
+    "url": "https://www.metacareers.com/jobs?q=software%20engineer%20intern",
+    "parser": "html_cards",
+    "title_selector": "a[href*='/jobs/']",
+    "note": "Careers UI is a login-gated SPA; public HTML has no job cards. Adapter warns and skips."
+  },
+  {
+    "name": "JPMorgan Chase",
+    "type": "html",
+    "url": "https://jpmc.fa.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations&finder=findReqs;siteNumber=CX_1001,limit=200,keyword=intern,location=India",
+    "parser": "oracle_hcm",
+    "job_url_template": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/{id}"
+  },
+  {
+    "name": "Bank of America",
+    "type": "html",
+    "url": "https://bankcampuscareers.tal.net/vx/mobile-0/candidate/jobboard/vacancy/1/feed",
+    "parser": "atom"
+  },
+  {
+    "name": "Amazon",
+    "type": "html",
+    "url": "https://www.amazon.jobs/en/search.json?base_query=intern&loc_query=India&country=IND&result_limit=100&offset=0",
+    "parser": "amazon_json"
+  },
+  {
+    "name": "Atlassian",
+    "type": "html",
+    "url": "https://www.atlassian.com/company/careers/all-jobs",
+    "parser": "atlassian_table"
+  },
+  {
+    "name": "Goldman Sachs",
+    "type": "html",
+    "url": "https://hdpc.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX_3001,limit=200,keyword=intern",
+    "parser": "oracle_hcm",
+    "job_url_template": "https://hdpc.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CampusHiring/job/{id}"
+  },
+  {
+    "name": "Rubrik",
+    "type": "greenhouse",
+    "slug": "rubrik"
+  }
+]
