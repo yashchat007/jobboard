@@ -7,51 +7,65 @@
   --font-serif: "Libre Baskerville", ui-serif, Georgia, serif;
 }
 
+/* Only three hex literals — see PALETTE.md */
 :root {
+  --c-base: #0e0d0c;
+  --c-text: #ece7df;
+  --c-accent: #9b8fd9;
+}
+
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
-  --triad-base: #1d2633;
-  --triad-surface: #917d88;
-  --triad-accent: #d55654;
-  --base: var(--triad-base);
-  --glass-fill: rgba(255, 255, 255, 0.09);
-  --glass-fill-tinted: color-mix(
-    in srgb,
-    var(--triad-surface) 14%,
-    rgba(255, 255, 255, 0.08)
-  );
-  --glass-border: rgba(255, 255, 255, 0.2);
-  --glass-hover: rgba(255, 255, 255, 0.26);
-  --panel: var(--glass-fill-tinted);
-  --surface: var(--glass-fill-tinted);
-  --raised: var(--glass-fill);
-  --foreground: #f7f5f6;
-  --muted: #a8a0a6;
+  --base: var(--c-base);
+  --foreground: var(--c-text);
+  --muted: color-mix(in srgb, var(--c-text) 50%, var(--c-base));
+  --glass-fill: color-mix(in srgb, var(--c-text) 8%, transparent);
+  --glass-border: color-mix(in srgb, var(--c-text) 14%, transparent);
+  --glass-hover: color-mix(in srgb, var(--c-text) 18%, transparent);
+  --panel: var(--glass-fill);
+  --surface: var(--glass-fill);
+  --raised: color-mix(in srgb, var(--c-text) 6%, transparent);
   --border: var(--glass-border);
-  --border-strong: color-mix(
-    in srgb,
-    var(--triad-surface) 35%,
-    rgba(255, 255, 255, 0.18)
-  );
+  --border-strong: color-mix(in srgb, var(--c-text) 18%, transparent);
   --hover: var(--glass-hover);
-  --accent: var(--triad-accent);
-  --accent-hover: #b84543;
-  --accent-link: var(--triad-accent);
-  --accent-on: #fff8f7;
-  --accent-tint: color-mix(in srgb, var(--triad-accent) 22%, transparent);
-  --accent-tint-strong: color-mix(in srgb, var(--triad-accent) 34%, transparent);
+  --accent: var(--c-accent);
+  --accent-hover: color-mix(in srgb, var(--c-accent) 86%, var(--c-base));
+  --accent-link: var(--c-accent);
+  --accent-on: var(--c-base);
+  --accent-tint: color-mix(in srgb, var(--c-accent) 18%, transparent);
+  --accent-tint-strong: color-mix(in srgb, var(--c-accent) 28%, transparent);
   --frost-fallback: var(--glass-fill);
   --frost-fill: var(--glass-fill);
   --frost-shell-fallback: var(--glass-fill);
   --frost-shell-fill: var(--glass-fill);
   --glass-rim: var(--glass-border);
-  --glass-edge-highlight: rgba(255, 255, 255, 0.45);
-  --shadow-diffuse: 0 22px 44px rgba(0, 0, 0, 0.16);
+  --glass-edge-highlight: color-mix(in srgb, var(--c-text) 28%, transparent);
+  --shadow-diffuse: 0 25px 50px color-mix(in srgb, var(--c-base) 25%, transparent);
   --radius-card: 14px;
-  --glass-paper: #ffffff;
-  --glass-ink: #1a1218;
+  --glass-paper: var(--c-text);
+  --glass-ink: var(--c-base);
   --glass-backdrop: transparent;
-  --blob-accent: var(--triad-accent);
-  --blob-surface: var(--triad-surface);
+  --blob-a: color-mix(in srgb, var(--c-text) 6%, var(--c-base));
+  --blob-b: color-mix(in srgb, var(--c-accent) 8%, var(--c-base));
+  --mask-solid: var(--c-base);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --base: var(--c-text);
+  --foreground: var(--c-base);
+  --muted: color-mix(in srgb, var(--c-base) 50%, var(--c-text));
+  --glass-fill: color-mix(in srgb, var(--c-base) 6%, transparent);
+  --glass-border: color-mix(in srgb, var(--c-base) 12%, transparent);
+  --glass-hover: color-mix(in srgb, var(--c-base) 16%, transparent);
+  --raised: color-mix(in srgb, var(--c-base) 5%, transparent);
+  --border-strong: color-mix(in srgb, var(--c-base) 16%, transparent);
+  --glass-edge-highlight: color-mix(in srgb, var(--c-base) 20%, transparent);
+  --shadow-diffuse: 0 25px 50px color-mix(in srgb, var(--c-base) 12%, transparent);
+  --blob-a: color-mix(in srgb, var(--c-base) 5%, var(--c-text));
+  --blob-b: color-mix(in srgb, var(--c-accent) 7%, var(--c-text));
+  --mask-solid: var(--c-text);
 }
 
 @layer base {
