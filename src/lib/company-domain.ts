@@ -13,7 +13,6 @@ export const COMPANY_BRAND_DOMAINS: Record<string, string> = {
   Cisco: "cisco.com",
   "Bain & Company": "bain.com",
   Meta: "meta.com",
-  Microsoft: "microsoft.com",
   Apple: "apple.com",
   Netflix: "netflix.com",
   Uber: "uber.com",

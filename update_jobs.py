@@ -667,76 +667,6 @@ def bain_jobsearch(company: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
-def microsoft_pcsx(company: dict[str, Any]) -> list[dict[str, Any]]:
-    base = (company.get("url") or "").strip()
-    if not base:
-        raise FetchError("missing microsoft pcsx url")
-    domain = company.get("domain") or "microsoft.com"
-    query = company.get("searchText")
-    if query is None:
-        query = "intern"
-    location = company.get("location") or company.get("locationFilter") or ""
-    batch = int(company.get("limit") or 10)
-    if batch > 10:
-        batch = 10
-    parsed = urllib.parse.urlparse(base)
-    qs = urllib.parse.parse_qs(parsed.query)
-    referer = company.get("referer") or "https://apply.careers.microsoft.com/careers"
-    out: list[dict[str, Any]] = []
-    start = 0
-    total = None
-    while True:
-        qs["domain"] = [domain]
-        qs["query"] = [str(query)]
-        if location:
-            qs["location"] = [str(location)]
-        qs["start"] = [str(start)]
-        qs["num"] = [str(batch)]
-        page_url = urllib.parse.urlunparse(
-            parsed._replace(query=urllib.parse.urlencode(qs, doseq=True))
-        )
-        data = fetch_json(
-            page_url,
-            extra_headers={"Referer": referer},
-        )
-        if not isinstance(data, dict):
-            raise FetchError("Microsoft pcsx response was not an object")
-        payload = data.get("data") if isinstance(data.get("data"), dict) else {}
-        if total is None:
-            total = payload.get("count")
-        positions = payload.get("positions") or []
-        if not isinstance(positions, list) or not positions:
-            break
-        for raw in positions:
-            if not isinstance(raw, dict):
-                continue
-            loc = raw.get("standardizedLocations") or raw.get("locations") or ""
-            if isinstance(loc, list):
-                loc = location_text(*loc)
-            else:
-                loc = str(loc).strip()
-            link = raw.get("positionUrl") or raw.get("url") or ""
-            if link and not link.startswith("http"):
-                link = urllib.parse.urljoin("https://apply.careers.microsoft.com", link)
-            out.append(
-                {
-                    "id": raw.get("id") or raw.get("positionId"),
-                    "title": raw.get("name") or raw.get("title") or "",
-                    "location": loc,
-                    "link": link,
-                }
-            )
-        start += len(positions)
-        if total is not None and start >= int(total):
-            break
-        if len(positions) < batch or start > 800:
-            break
-        time.sleep(0.5)
-    if not out:
-        raise FetchError("Microsoft pcsx returned no positions")
-    return out
-
-
 def atlassian_jobs(url: str) -> list[dict[str, Any]]:
     _final, _ctype, body = http_get(url)
     html = body.decode("utf-8", errors="replace")
@@ -768,7 +698,6 @@ PARSERS = {
     "phenom": lambda c: phenom_jobs(c),
     "workday": lambda c: workday_jobs(c),
     "bain_jobsearch": lambda c: bain_jobsearch(c),
-    "microsoft_pcsx": lambda c: microsoft_pcsx(c),
 }
 
 

@@ -64,14 +64,5 @@
     "url": "https://www.bain.com/en/api/jobsearch/keyword/get",
     "parser": "bain_jobsearch",
     "searchText": "intern"
-  },
-  {
-    "name": "Microsoft",
-    "type": "html",
-    "url": "https://apply.careers.microsoft.com/api/pcsx/search",
-    "parser": "microsoft_pcsx",
-    "domain": "microsoft.com",
-    "searchText": "intern",
-    "location": "India"
   }
 ]
