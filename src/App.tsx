@@ -8,6 +8,7 @@ import { SiteTopBar } from "@/components/SiteTopBar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useJobs } from "@/hooks/useJobs";
+import { useScraperCompanies } from "@/hooks/useScraperCompanies";
 import {
   countMissingLocation,
   countNewThisWeek,
@@ -25,6 +26,10 @@ import {
 
 export default function App() {
   const { jobs, lastUpdated, loading, error } = useJobs();
+  const {
+    companies: scraperCompanies,
+    loading: scraperCompaniesLoading,
+  } = useScraperCompanies();
 
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebouncedValue(searchInput, 250);
@@ -48,6 +53,13 @@ export default function App() {
 
   const drillCompany = (company: string) => {
     setSelectedCompanies([company]);
+    setSearchInput("");
+  };
+
+  const toggleCompanyFilter = (company: string) => {
+    setSelectedCompanies((prev) =>
+      prev.length === 1 && prev[0] === company ? [] : [company],
+    );
     setSearchInput("");
   };
 
@@ -115,6 +127,10 @@ export default function App() {
                 onSearchInputChange={setSearchInput}
                 sortPreset={sortPreset}
                 onSortPresetChange={handleSortPresetChange}
+                scraperCompanies={scraperCompanies}
+                scraperCompaniesLoading={scraperCompaniesLoading}
+                activeCompany={activeCompany}
+                onCompanyFilterClick={toggleCompanyFilter}
               />
 
               <KpiSection

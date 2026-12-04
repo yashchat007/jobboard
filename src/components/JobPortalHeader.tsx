@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 import { formatLastUpdatedKolkata } from "@/lib/format-datetime";
+import { ScraperCompaniesStrip } from "@/components/ScraperCompaniesStrip";
 import { sortPresetToLabel, type SortPreset } from "@/lib/portal-filters";
+import type { ScraperCompany } from "@/types/scraper-company";
 
 interface JobPortalHeaderProps {
   title: string;
@@ -16,6 +18,10 @@ interface JobPortalHeaderProps {
   onSearchInputChange: (value: string) => void;
   sortPreset: SortPreset;
   onSortPresetChange: (preset: SortPreset) => void;
+  scraperCompanies: ScraperCompany[];
+  scraperCompaniesLoading: boolean;
+  activeCompany: string | null;
+  onCompanyFilterClick: (company: string) => void;
 }
 
 export function JobPortalHeader({
@@ -28,6 +34,10 @@ export function JobPortalHeader({
   onSearchInputChange,
   sortPreset,
   onSortPresetChange,
+  scraperCompanies,
+  scraperCompaniesLoading,
+  activeCompany,
+  onCompanyFilterClick,
 }: JobPortalHeaderProps) {
   const searchRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
@@ -123,6 +133,12 @@ export function JobPortalHeader({
             </span>
           )}
         </div>
+        <ScraperCompaniesStrip
+          companies={scraperCompanies}
+          loading={scraperCompaniesLoading}
+          activeCompany={activeCompany}
+          onCompanyClick={onCompanyFilterClick}
+        />
       </section>
     </Reveal>
   );
