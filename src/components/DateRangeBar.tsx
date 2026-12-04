@@ -17,7 +17,10 @@ export function DateRangeBar({
 }: DateRangeBarProps) {
   return (
     <Reveal delay={0.15}>
-      <section className="flex flex-col gap-3 rounded-xl bg-control p-4 sm:flex-row sm:items-end sm:justify-between">
+      <section
+        className="flex flex-col gap-3 rounded-xl bg-control p-4 sm:flex-row sm:items-end sm:justify-between"
+        data-testid="date-range-bar"
+      >
         <div>
           <p className="font-mono text-[10px] uppercase tracking-wide text-muted">
             First seen range

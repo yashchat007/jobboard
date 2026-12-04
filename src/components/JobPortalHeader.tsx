@@ -48,6 +48,19 @@ export function JobPortalHeader({
 }: JobPortalHeaderProps) {
   const searchRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
+  const [narrowViewport, setNarrowViewport] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 639px)").matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const onChange = () => setNarrowViewport(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const sortOptions = SORT_DROPDOWN_PRESETS.includes(sortPreset)
     ? SORT_DROPDOWN_PRESETS
@@ -77,7 +90,7 @@ export function JobPortalHeader({
   return (
     <Reveal>
       <section
-        className="rounded-2xl bg-control p-4 sm:p-6"
+        className="portal-header-backdrop rounded-2xl bg-control p-4 sm:p-6"
         aria-label="Job search"
         data-testid="portal-header"
       >
@@ -118,7 +131,7 @@ export function JobPortalHeader({
             </select>
           </label>
         </div>
-        <HandGlass className="mt-4 rounded-xl">
+        <HandGlass className="hand-glass--search mt-4 rounded-xl">
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
@@ -130,7 +143,11 @@ export function JobPortalHeader({
             onChange={(e) => onSearchInputChange(e.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            placeholder="Search title, company, or location"
+            placeholder={
+              narrowViewport
+                ? "Search roles, companies…"
+                : "Search title, company, or location"
+            }
             className={cn(
               "h-11 border-0 bg-transparent pl-10 pr-10 text-base shadow-none transition-colors",
               focused && "bg-accent-tint ring-2 ring-accent",

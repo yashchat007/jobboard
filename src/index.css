@@ -22,8 +22,9 @@
   --control: color-mix(in srgb, var(--c-text) 10%, var(--c-base));
   --surface: color-mix(in srgb, var(--c-text) 6%, var(--c-base));
   --header: var(--c-base);
+  --topbar-fg: var(--c-text);
   --cream: var(--c-text);
-  --muted: color-mix(in srgb, var(--c-text) 50%, var(--c-base));
+  --muted: color-mix(in srgb, var(--c-text) 65%, var(--c-base));
   --border: color-mix(in srgb, var(--c-text) 14%, var(--c-base));
   --track: var(--border);
   --accent: var(--c-accent);
@@ -37,6 +38,7 @@
   --frost-fallback: var(--control);
   --hand-glass-border: color-mix(in srgb, var(--c-text) 10%, transparent);
   --hand-glass-highlight: color-mix(in srgb, var(--c-text) 12%, transparent);
+  --muted-glass: color-mix(in srgb, var(--c-text) 70%, var(--c-base));
   --mask-solid: var(--c-base);
 }
 
@@ -46,15 +48,16 @@
   --foreground: var(--c-base);
   --control: color-mix(in srgb, var(--c-base) 8%, var(--c-text));
   --surface: color-mix(in srgb, var(--c-base) 5%, var(--c-text));
-  --header: var(--c-text);
-  --cream: var(--c-base);
-  --muted: color-mix(in srgb, var(--c-base) 50%, var(--c-text));
+  --header: var(--c-base);
+  --topbar-fg: var(--c-text);
+  --muted: color-mix(in srgb, var(--c-base) 65%, var(--c-text));
   --border: color-mix(in srgb, var(--c-base) 12%, var(--c-text));
   --accent-tint-strong: color-mix(in srgb, var(--c-accent) 18%, var(--c-text));
   --frost-fill: color-mix(in srgb, var(--c-base) 6%, transparent);
   --frost-fallback: var(--control);
   --hand-glass-border: color-mix(in srgb, var(--c-base) 10%, transparent);
   --hand-glass-highlight: color-mix(in srgb, var(--c-base) 12%, transparent);
+  --muted-glass: color-mix(in srgb, var(--c-base) 68%, var(--c-text));
   --mask-solid: var(--c-text);
 }
 
@@ -112,12 +115,20 @@
     color: var(--cream);
   }
 
+  .text-topbar {
+    color: var(--topbar-fg);
+  }
+
   .text-foreground {
     color: var(--foreground);
   }
 
   .text-muted {
     color: var(--muted);
+  }
+
+  .text-muted-glass {
+    color: var(--muted-glass);
   }
 
   .text-accent-num {
@@ -199,12 +210,36 @@
     z-index: 1;
   }
 
+  .portal-header-backdrop {
+    position: relative;
+    z-index: 0;
+  }
+
+  .portal-header-backdrop::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      ellipse 100% 80% at 50% 0%,
+      color-mix(in srgb, var(--c-accent) 12%, transparent),
+      transparent 72%
+    );
+  }
+
+  .portal-header-backdrop > * {
+    position: relative;
+    z-index: 1;
+  }
+
   .hand-glass {
     position: relative;
     border-radius: 14px;
     border: 1px solid var(--hand-glass-border);
     box-shadow: inset 0 1px 0 var(--hand-glass-highlight);
-    background: color-mix(in srgb, var(--c-text) 4%, transparent);
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
   }
@@ -214,6 +249,12 @@
       -webkit-backdrop-filter: url(#lg) blur(12px) saturate(1.3);
       backdrop-filter: url(#lg) blur(12px) saturate(1.3);
     }
+  }
+
+  .hand-glass--search {
+    border-top-width: 2px;
+    border-top-color: var(--accent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-accent) 32%, transparent);
   }
 
   .scroll-fade-x {
