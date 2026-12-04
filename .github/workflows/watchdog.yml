@@ -2,7 +2,7 @@ name: Watchdog
 
 on:
   schedule:
-    - cron: "47 1-23/3 * * *"
+    - cron: "47 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          WATCHDOG_STALE_HOURS: "4"
+          STALE_HOURS: "7"
         run: |
           curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/scripts/watchdog_check.py" \
             -o /tmp/watchdog_check.py

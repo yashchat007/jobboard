@@ -97,12 +97,10 @@ def dispatch_update(repo: str, token: str) -> None:
 def run_self_tests() -> None:
     from datetime import timedelta
 
-    threshold = 4.0
+    threshold = 7.0
     now = datetime(2026, 12, 4, 20, 0, tzinfo=timezone.utc)
 
     cases: list[tuple[str, Decision, Decision]] = []
-    stale = now - timedelta(hours=5)
-    fresh = now - timedelta(hours=1)
 
     def check(name: str, got: Decision, want: Decision) -> None:
         cases.append((name, got, want))
@@ -110,14 +108,44 @@ def run_self_tests() -> None:
             raise AssertionError(f"{name}: got {got}, want {want}")
 
     check(
-        "stale 5h",
-        decide(stale, now=now, threshold_hours=threshold, update_run_active=False),
+        "5h old",
+        decide(
+            now - timedelta(hours=5),
+            now=now,
+            threshold_hours=threshold,
+            update_run_active=False,
+        ),
+        "SKIP",
+    )
+    check(
+        "6h30m old (normal gap)",
+        decide(
+            now - timedelta(hours=6, minutes=30),
+            now=now,
+            threshold_hours=threshold,
+            update_run_active=False,
+        ),
+        "SKIP",
+    )
+    check(
+        "7h05m old",
+        decide(
+            now - timedelta(hours=7, minutes=5),
+            now=now,
+            threshold_hours=threshold,
+            update_run_active=False,
+        ),
         "DISPATCH",
     )
     check(
-        "fresh 1h",
-        decide(fresh, now=now, threshold_hours=threshold, update_run_active=False),
-        "SKIP",
+        "13h old (one missed slot)",
+        decide(
+            now - timedelta(hours=13),
+            now=now,
+            threshold_hours=threshold,
+            update_run_active=False,
+        ),
+        "DISPATCH",
     )
     check(
         "missing timestamp",
@@ -134,9 +162,15 @@ def run_self_tests() -> None:
         ),
         "DISPATCH",
     )
+    missed_slot_age = now - timedelta(hours=13)
     check(
         "active update run (stale)",
-        decide(stale, now=now, threshold_hours=threshold, update_run_active=True),
+        decide(
+            missed_slot_age,
+            now=now,
+            threshold_hours=threshold,
+            update_run_active=True,
+        ),
         "SKIP",
     )
 
@@ -163,7 +197,9 @@ def main() -> int:
         return 0
 
     repo = os.environ.get("GITHUB_REPOSITORY", "yashchat007/jobboard")
-    threshold = float(os.environ.get("WATCHDOG_STALE_HOURS", "4"))
+    threshold = float(
+        os.environ.get("STALE_HOURS", os.environ.get("WATCHDOG_STALE_HOURS", "7"))
+    )
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
 
     payload = fetch_raw_jobs_json(repo)
