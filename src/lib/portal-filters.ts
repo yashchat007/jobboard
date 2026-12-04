@@ -6,17 +6,11 @@ import {
   type SortKey,
 } from "@/lib/job-stats";
 
-const REGION_TOKENS = new Set([
-  "India",
-  "Karnataka",
-  "Telangana",
-  "Maharashtra",
-  "Tamil Nadu",
-  "Delhi",
-  "Haryana",
-  "Gujarat",
-  "West Bengal",
-]);
+import {
+  extractLocationChipLabels,
+  LOCATION_NOT_LISTED,
+  locationMatchesChip,
+} from "@/lib/location-normalize";
 
 export interface RoleDefinition {
   id: string;
@@ -32,7 +26,7 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
   { id: "phd", label: "PhD", test: (t) => /\bphd\b/i.test(t) },
 ];
 
-export const LOCATION_NOT_LISTED = "location not listed";
+export { LOCATION_NOT_LISTED };
 
 export interface PortalFilterState {
   search: string;
@@ -55,9 +49,8 @@ export function deriveLocationChips(jobs: Job[]): string[] {
       tags.add(LOCATION_NOT_LISTED);
       continue;
     }
-    for (const part of (job.location ?? "").split(",").map((s) => s.trim())) {
-      if (!part || REGION_TOKENS.has(part)) continue;
-      tags.add(part);
+    for (const label of extractLocationChipLabels(job.location)) {
+      tags.add(label);
     }
   }
   return [...tags].sort((a, b) => {
@@ -87,7 +80,7 @@ function matchesLocationChip(job: Job, locations: string[]): boolean {
   if (locations.length === 0) return true;
   return locations.some((loc) => {
     if (loc === LOCATION_NOT_LISTED) return job.location_listed === false;
-    return (job.location ?? "").includes(loc);
+    return locationMatchesChip(job.location ?? "", loc);
   });
 }
 

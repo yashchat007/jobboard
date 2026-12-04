@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
+import { DatePickerField } from "@/components/DatePickerField";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/motion/Reveal";
 import type { DateRange } from "@/lib/job-stats";
-import { formatDay, parseDay } from "@/lib/utils";
 
 interface DateRangeBarProps {
   range: DateRange;
@@ -15,9 +15,6 @@ export function DateRangeBar({
   onRangeChange,
   onClearRange,
 }: DateRangeBarProps) {
-  const fromStr = range.from ? formatDay(range.from) : "";
-  const toStr = range.to ? formatDay(range.to) : "";
-
   return (
     <Reveal delay={0.15}>
       <section className="flex flex-col gap-3 rounded-xl bg-control p-4 sm:flex-row sm:items-end sm:justify-between">
@@ -30,32 +27,28 @@ export function DateRangeBar({
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <label className="flex flex-col gap-1 font-mono text-[10px] uppercase tracking-wide text-muted">
-            From
-            <input
-              type="date"
-              value={fromStr}
-              onChange={(e) => {
-                const d = parseDay(e.target.value);
-                onRangeChange({ ...range, from: d });
-              }}
-              className="date-input"
-              data-testid="date-from"
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-[10px] uppercase tracking-wide text-muted">
+              From
+            </span>
+            <DatePickerField
+              label="From"
+              value={range.from}
+              onChange={(from) => onRangeChange({ ...range, from })}
+              testId="date-from"
             />
-          </label>
-          <label className="flex flex-col gap-1 font-mono text-[10px] uppercase tracking-wide text-muted">
-            To
-            <input
-              type="date"
-              value={toStr}
-              onChange={(e) => {
-                const d = parseDay(e.target.value);
-                onRangeChange({ ...range, to: d });
-              }}
-              className="date-input"
-              data-testid="date-to"
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-[10px] uppercase tracking-wide text-muted">
+              To
+            </span>
+            <DatePickerField
+              label="To"
+              value={range.to}
+              onChange={(to) => onRangeChange({ ...range, to })}
+              testId="date-to"
             />
-          </label>
+          </div>
           {(range.from || range.to) && (
             <Button type="button" variant="ghost" size="sm" onClick={onClearRange}>
               Clear <X className="h-3 w-3" />

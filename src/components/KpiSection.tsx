@@ -46,12 +46,14 @@ export function KpiSection({
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
       {kpis.map((kpi, i) => (
         <Reveal key={kpi.label} delay={i * 0.05}>
-          <Card className="h-full">
+          <Card className="h-full border-t-2 border-accent">
             <CardHeader>
               <CardTitle>{kpi.label}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-semibold tabular-nums">{kpi.value}</p>
+              <p className="text-3xl font-semibold tabular-nums text-accent-num">
+                {kpi.value}
+              </p>
               {kpi.hint ? (
                 <p className="mt-1 font-mono text-[10px] uppercase text-muted">
                   {kpi.hint}
@@ -62,7 +64,7 @@ export function KpiSection({
         </Reveal>
       ))}
       <Reveal delay={0.15} className="sm:col-span-2 lg:col-span-1">
-        <Card className="h-full">
+        <Card className="h-full border-t-2 border-accent">
           <CardHeader>
             <CardTitle>Top companies</CardTitle>
           </CardHeader>
@@ -76,8 +78,8 @@ export function KpiSection({
                   type="button"
                   onClick={() => onCompanyClick(company)}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-foreground/5",
-                    activeCompany === company && "bg-accent/20",
+                    "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent-tint",
+                    activeCompany === company && "bg-accent-tint-strong",
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-2">

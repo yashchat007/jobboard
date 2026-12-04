@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "react-day-picker/style.css";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -6,8 +7,7 @@
   --font-serif: "Libre Baskerville", ui-serif, Georgia, serif;
 }
 
-:root,
-[data-theme="light"] {
+:root {
   color-scheme: light;
   --base: #ebe1d3;
   --control: #ddd4c6;
@@ -20,21 +20,9 @@
   --track: #c6bdb2;
   --accent: #7caadc;
   --accent-text: #2a1d14;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-  --base: #2a1d14;
-  --control: #392314;
-  --surface: #332218;
-  --header: #1f150e;
-  --cream: #ebe1d3;
-  --foreground: #ebe1d3;
-  --muted: #c6bdb2;
-  --border: #4a3728;
-  --track: #4a3728;
-  --accent: #7caadc;
-  --accent-text: #2a1d14;
+  --accent-link: #3d6d9e;
+  --accent-tint: color-mix(in srgb, var(--accent) 12%, var(--base));
+  --accent-tint-strong: color-mix(in srgb, var(--accent) 15%, var(--control));
 }
 
 @layer base {
@@ -75,6 +63,14 @@
     background-color: var(--header);
   }
 
+  .bg-accent-tint {
+    background-color: var(--accent-tint);
+  }
+
+  .bg-accent-tint-strong {
+    background-color: var(--accent-tint-strong);
+  }
+
   .text-cream {
     color: var(--cream);
   }
@@ -87,8 +83,20 @@
     color: var(--muted);
   }
 
+  .text-accent-num {
+    color: var(--accent-link);
+  }
+
+  .text-accent-link {
+    color: var(--accent-link);
+  }
+
   .border-border {
     border-color: var(--border);
+  }
+
+  .border-accent {
+    border-color: var(--accent);
   }
 
   .bg-accent {
@@ -103,21 +111,30 @@
     --tw-ring-color: var(--accent);
   }
 
-  .date-input {
-    height: 2.25rem;
-    min-width: 10.5rem;
-    border-radius: 0.5rem;
-    border: 1px solid var(--border);
-    background-color: var(--surface);
-    padding: 0 0.75rem;
+  .link-accent {
+    color: var(--accent-link);
+    text-underline-offset: 2px;
+  }
+
+  .link-accent:hover,
+  .link-accent:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    outline: none;
+  }
+
+  .rdp-root {
+    --rdp-accent-color: var(--accent);
+    --rdp-accent-background-color: var(--accent-tint-strong);
+    --rdp-day-height: 2rem;
+    --rdp-day-width: 2rem;
+    --rdp-selected-font: inherit;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--foreground);
-    color-scheme: light dark;
   }
 
-  .date-input:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+  .rdp-day_button:hover {
+    background-color: var(--accent-tint);
   }
 }

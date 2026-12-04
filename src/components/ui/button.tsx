@@ -14,7 +14,7 @@ const buttonVariants = cva(
           "border border-border bg-control text-foreground hover:brightness-[0.98]",
         ghost: "hover:bg-foreground/5 text-foreground",
         chip:
-          "bg-surface text-muted font-mono text-xs tracking-wide border border-transparent",
+          "bg-surface text-muted font-mono text-xs tracking-wide border border-transparent hover:bg-accent-tint",
         chipActive:
           "bg-accent text-accent-text font-mono text-xs tracking-wide border border-transparent shadow-none",
       },

@@ -27,7 +27,7 @@ function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-border bg-surface px-3 py-2 font-mono text-xs shadow-md">
+    <div className="rounded-lg border border-border bg-control px-3 py-2 font-mono text-xs shadow-md">
       <div className="text-muted">{label}</div>
       <div className="mt-1 tabular-nums text-foreground">
         {payload[0].value} listing{payload[0].value === 1 ? "" : "s"}
@@ -37,17 +37,24 @@ function ChartTooltip({
 }
 
 export function TrendChart({ data, onBarClick }: TrendChartProps) {
-  const accent = "var(--accent)";
+  const datedPoints = data.filter((d) => d.date !== "unknown");
+  const singleDay = datedPoints.length === 1;
 
   return (
     <Reveal delay={0.2}>
-      <Card>
+      <Card className="border-t-2 border-accent">
         <CardHeader>
           <CardTitle>Listings over time</CardTitle>
           <p className="text-xs text-muted">
             Grouped by <span className="font-mono">first_seen</span> (not employer
             posted date)
           </p>
+          {singleDay ? (
+            <p className="mt-2 text-xs text-muted" data-testid="chart-sparse-note">
+              Only one day in this range — bars use a fixed width so a sparse feed
+              still reads as a timeline.
+            </p>
+          ) : null}
         </CardHeader>
         <CardContent>
           {data.length === 0 ? (
@@ -57,7 +64,11 @@ export function TrendChart({ data, onBarClick }: TrendChartProps) {
           ) : (
             <div className="h-64 w-full" data-testid="trend-chart">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <BarChart
+                  data={data}
+                  margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                  barCategoryGap="28%"
+                >
                   <CartesianGrid
                     stroke="var(--track)"
                     strokeDasharray="3 3"
@@ -76,11 +87,15 @@ export function TrendChart({ data, onBarClick }: TrendChartProps) {
                     tickLine={false}
                     width={28}
                   />
-                  <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--foreground)", opacity: 0.04 }} />
+                  <Tooltip
+                    content={<ChartTooltip />}
+                    cursor={{ fill: "var(--accent-tint-strong)" }}
+                  />
                   <Bar
                     dataKey="count"
-                    fill={accent}
-                    radius={[4, 4, 0, 0]}
+                    fill="var(--accent)"
+                    maxBarSize={56}
+                    radius={[6, 6, 0, 0]}
                     onClick={(entry) => {
                       const point = entry as unknown as TrendPoint;
                       if (point?.date && point.date !== "unknown") {

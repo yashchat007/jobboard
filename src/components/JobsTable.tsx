@@ -73,7 +73,7 @@ export function JobsTable({
                           <button
                             type="button"
                             onClick={() => onSort(col.key)}
-                            className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wide text-muted hover:text-foreground"
+                            className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wide text-muted hover:text-accent-link focus-visible:text-accent-link focus-visible:outline-none"
                           >
                             {col.label}
                             <SortIcon active={sortKey === col.key} dir={sortDir} />
@@ -94,8 +94,8 @@ export function JobsTable({
                         <Fragment key={id}>
                           <tr
                             className={cn(
-                              "border-b border-border/80 transition-colors hover:bg-foreground/[0.03]",
-                              open && "bg-foreground/[0.03]",
+                              "border-b border-border/80 transition-colors hover:bg-accent-tint",
+                              open && "bg-accent-tint-strong",
                             )}
                           >
                             <td className="px-3 py-3 font-mono text-xs tabular-nums text-muted">
@@ -117,7 +117,7 @@ export function JobsTable({
                             <td className="px-3 py-3">
                               <button
                                 type="button"
-                                className="text-left hover:underline"
+                                className="link-accent text-left font-medium"
                                 onClick={() => setExpanded(open ? null : id)}
                               >
                                 {job.title}
@@ -152,12 +152,23 @@ export function JobsTable({
                             </td>
                           </tr>
                           {open ? (
-                            <tr key={`${id}-detail`} className="border-b border-border/80 bg-foreground/[0.02]">
+                            <tr key={`${id}-detail`} className="border-b border-border/80 bg-accent-tint">
                               <td colSpan={5} className="px-3 py-3">
                                 <div className="grid gap-2 font-mono text-xs text-muted sm:grid-cols-2">
                                   <div>
                                     <span className="text-foreground">Link:</span>{" "}
-                                    {job.link || "not provided"}
+                                    {job.link ? (
+                                      <a
+                                        href={job.link}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="link-accent break-all"
+                                      >
+                                        {job.link}
+                                      </a>
+                                    ) : (
+                                      "not provided"
+                                    )}
                                   </div>
                                   <div className="tabular-nums">
                                     <span className="text-foreground">Days tracked:</span>{" "}

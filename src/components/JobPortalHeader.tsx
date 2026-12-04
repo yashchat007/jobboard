@@ -85,9 +85,9 @@ export function JobPortalHeader({
 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono text-sm tabular-nums text-foreground" data-testid="results-count">
-            <span className="font-semibold">{filteredCount}</span>
+            <span className="font-semibold text-accent-num">{filteredCount}</span>
             <span className="text-muted"> of </span>
-            <span className="font-semibold">{totalJobs}</span>
+            <span className="font-semibold text-accent-num">{totalJobs}</span>
             <span className="text-muted"> roles</span>
           </p>
           <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-muted">
@@ -95,7 +95,7 @@ export function JobPortalHeader({
             <select
               value={sortPreset}
               onChange={(e) => onSortPresetChange(e.target.value as SortPreset)}
-              className="h-9 rounded-lg border border-border bg-surface px-3 text-xs normal-case tracking-normal text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="h-9 rounded-lg border border-border bg-surface px-3 text-xs normal-case tracking-normal text-foreground hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               data-testid="sort-control"
             >
               <option value="newest">{sortPresetToLabel("newest")}</option>
@@ -118,8 +118,8 @@ export function JobPortalHeader({
             onBlur={() => setFocused(false)}
             placeholder="Search title, company, or location"
             className={cn(
-              "h-11 border-border bg-surface pl-10 pr-10 text-base shadow-none",
-              focused && "ring-2 ring-accent border-transparent",
+              "h-11 border-border bg-surface pl-10 pr-10 text-base shadow-none transition-colors",
+              focused && "border-accent bg-accent-tint ring-2 ring-accent",
             )}
             data-testid="portal-search"
             aria-label="Search jobs"

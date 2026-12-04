@@ -9,7 +9,6 @@ import { TrendChart } from "@/components/TrendChart";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useJobs } from "@/hooks/useJobs";
-import { useTheme } from "@/hooks/useTheme";
 import {
   countMissingLocation,
   countNewThisWeek,
@@ -30,7 +29,6 @@ import {
 import { parseDay } from "@/lib/utils";
 
 export default function App() {
-  const { theme, toggle } = useTheme();
   const { jobs, lastUpdated, loading, error } = useJobs();
 
   const [searchInput, setSearchInput] = useState("");
@@ -115,7 +113,7 @@ export default function App() {
   return (
     <TooltipProvider delayDuration={200}>
       <div className="min-h-dvh bg-base">
-        <SiteTopBar theme={theme} onToggleTheme={toggle} />
+        <SiteTopBar />
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
           {loading ? (
             <div className="mt-2">
