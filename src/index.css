@@ -8,21 +8,21 @@
 }
 
 :root {
-  color-scheme: light;
-  --base: #ebe1d3;
-  --control: #ddd4c6;
-  --surface: #ebe1d3;
-  --header: #392314;
-  --cream: #ebe1d3;
-  --foreground: #2a1d14;
-  --muted: #5c4f45;
-  --border: #c6bdb2;
-  --track: #c6bdb2;
-  --accent: #7caadc;
-  --accent-text: #2a1d14;
-  --accent-link: #3d6d9e;
-  --accent-tint: color-mix(in srgb, var(--accent) 12%, var(--base));
-  --accent-tint-strong: color-mix(in srgb, var(--accent) 15%, var(--control));
+  color-scheme: dark;
+  --base: #0b0b0f;
+  --panel: #14141a;
+  --surface: #1a1a22;
+  --foreground: #f4f4f5;
+  --muted: #a1a1aa;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --accent: #0a66c2;
+  --accent-hover: #0958a8;
+  --accent-link: #70b5f9;
+  --accent-tint: rgba(10, 102, 194, 0.14);
+  --accent-tint-strong: rgba(10, 102, 194, 0.22);
+  --glass: rgba(20, 20, 26, 0.72);
+  --radius-card: 14px;
 }
 
 @layer base {
@@ -47,32 +47,20 @@
     font-family: var(--font-serif);
   }
 
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
   .bg-base {
     background-color: var(--base);
   }
 
+  .bg-panel {
+    background-color: var(--panel);
+  }
+
   .bg-surface {
     background-color: var(--surface);
-  }
-
-  .bg-control {
-    background-color: var(--control);
-  }
-
-  .bg-header {
-    background-color: var(--header);
-  }
-
-  .bg-accent-tint {
-    background-color: var(--accent-tint);
-  }
-
-  .bg-accent-tint-strong {
-    background-color: var(--accent-tint-strong);
-  }
-
-  .text-cream {
-    color: var(--cream);
   }
 
   .text-foreground {
@@ -83,10 +71,6 @@
     color: var(--muted);
   }
 
-  .text-accent-num {
-    color: var(--accent-link);
-  }
-
   .text-accent-link {
     color: var(--accent-link);
   }
@@ -95,16 +79,20 @@
     border-color: var(--border);
   }
 
-  .border-accent {
-    border-color: var(--accent);
+  .border-glass {
+    border-color: var(--border-strong);
   }
 
   .bg-accent {
     background-color: var(--accent);
   }
 
-  .text-accent-text {
-    color: var(--accent-text);
+  .bg-accent-tint {
+    background-color: var(--accent-tint);
+  }
+
+  .bg-accent-tint-strong {
+    background-color: var(--accent-tint-strong);
   }
 
   .ring-accent {
@@ -118,9 +106,53 @@
 
   .link-accent:hover,
   .link-accent:focus-visible {
-    color: var(--accent);
+    color: #9ecbfd;
     text-decoration: underline;
     outline: none;
+  }
+
+  .glass-panel {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  .gradient-ambient {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(
+        ellipse 80% 60% at 20% 10%,
+        rgba(120, 90, 160, 0.18),
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse 70% 50% at 85% 25%,
+        rgba(180, 100, 140, 0.12),
+        transparent 50%
+      ),
+      radial-gradient(
+        ellipse 60% 40% at 50% 100%,
+        rgba(100, 80, 130, 0.08),
+        transparent 45%
+      );
+  }
+
+  .pressable {
+    transition: transform 150ms ease-out, background-color 150ms ease-out;
+  }
+
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pressable:active:not(:disabled) {
+      transform: none;
+    }
   }
 
   .rdp-root {
@@ -132,6 +164,7 @@
     font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--foreground);
+    background: var(--panel);
   }
 
   .rdp-day_button:hover {

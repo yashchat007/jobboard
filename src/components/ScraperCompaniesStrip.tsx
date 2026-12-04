@@ -24,7 +24,7 @@ export function ScraperCompaniesStrip({
   }
 
   return (
-    <div className="mt-5 border-t border-border/60 pt-4" data-testid="scraper-companies">
+    <div className="mt-2 border-t border-border pt-4" data-testid="scraper-companies">
       <p className="font-serif text-sm italic text-muted">
         Live updates of intern openings from these companies
       </p>
@@ -39,7 +39,7 @@ export function ScraperCompaniesStrip({
               <li key={entry.name}>
                 <div
                   className={cn(
-                    "inline-flex max-w-full items-center gap-0.5 rounded-full border border-border bg-surface py-1 pl-2.5 pr-1 text-left text-xs text-foreground transition-colors",
+                    "inline-flex max-w-full items-center gap-0.5 rounded-full border border-border bg-white/[0.04] py-1 pl-2.5 pr-1 text-left text-xs text-foreground transition-colors",
                     active && "border-accent bg-accent-tint-strong ring-1 ring-accent/40",
                   )}
                   data-testid={`scraper-company-${entry.name}`}
