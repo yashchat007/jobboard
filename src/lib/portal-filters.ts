@@ -6,58 +6,10 @@ import {
   type SortKey,
 } from "@/lib/job-stats";
 
-import {
-  extractLocationChipLabels,
-  LOCATION_NOT_LISTED,
-  locationMatchesChip,
-} from "@/lib/location-normalize";
-
-export interface RoleDefinition {
-  id: string;
-  label: string;
-  test: (title: string) => boolean;
-}
-
-export const ROLE_DEFINITIONS: RoleDefinition[] = [
-  { id: "swe", label: "SWE", test: (t) => /software engineer/i.test(t) },
-  { id: "frontend", label: "Frontend", test: (t) => /frontend|\(ui\)/i.test(t) },
-  { id: "backend", label: "Backend", test: (t) => /backend/i.test(t) },
-  { id: "ml", label: "ML", test: (t) => /\b(ml|machine learning)\b/i.test(t) },
-  { id: "phd", label: "PhD", test: (t) => /\bphd\b/i.test(t) },
-];
-
-export { LOCATION_NOT_LISTED };
-
 export interface PortalFilterState {
   search: string;
-  roles: string[];
-  locations: string[];
   companies: string[];
   range: DateRange;
-}
-
-export function deriveAvailableRoles(jobs: Job[]): RoleDefinition[] {
-  return ROLE_DEFINITIONS.filter((role) =>
-    jobs.some((j) => role.test(j.title ?? "")),
-  );
-}
-
-export function deriveLocationChips(jobs: Job[]): string[] {
-  const tags = new Set<string>();
-  for (const job of jobs) {
-    if (job.location_listed === false) {
-      tags.add(LOCATION_NOT_LISTED);
-      continue;
-    }
-    for (const label of extractLocationChipLabels(job.location)) {
-      tags.add(label);
-    }
-  }
-  return [...tags].sort((a, b) => {
-    if (a === LOCATION_NOT_LISTED) return 1;
-    if (b === LOCATION_NOT_LISTED) return -1;
-    return a.localeCompare(b);
-  });
 }
 
 function matchesSearch(job: Job, query: string): boolean {
@@ -70,32 +22,12 @@ function matchesSearch(job: Job, query: string): boolean {
   return haystack.includes(q);
 }
 
-function matchesRoles(job: Job, roleIds: string[], available: RoleDefinition[]): boolean {
-  if (roleIds.length === 0) return true;
-  const defs = available.filter((r) => roleIds.includes(r.id));
-  return defs.some((r) => r.test(job.title ?? ""));
-}
-
-function matchesLocationChip(job: Job, locations: string[]): boolean {
-  if (locations.length === 0) return true;
-  return locations.some((loc) => {
-    if (loc === LOCATION_NOT_LISTED) return job.location_listed === false;
-    return locationMatchesChip(job.location ?? "", loc);
-  });
-}
-
-export function filterJobsPortal(
-  jobs: Job[],
-  filters: PortalFilterState,
-  availableRoles: RoleDefinition[],
-): Job[] {
+export function filterJobsPortal(jobs: Job[], filters: PortalFilterState): Job[] {
   return jobs.filter((job) => {
     if (filters.companies.length > 0 && !filters.companies.includes(job.company)) {
       return false;
     }
     if (!matchesSearch(job, filters.search)) return false;
-    if (!matchesRoles(job, filters.roles, availableRoles)) return false;
-    if (!matchesLocationChip(job, filters.locations)) return false;
     if (!jobInDateRange(job, filters.range)) return false;
     return true;
   });

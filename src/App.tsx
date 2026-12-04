@@ -18,8 +18,6 @@ import {
   type SortKey,
 } from "@/lib/job-stats";
 import {
-  deriveAvailableRoles,
-  deriveLocationChips,
   filterJobsPortal,
   sortPresetToParams,
   type SortPreset,
@@ -30,41 +28,20 @@ export default function App() {
 
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebouncedValue(searchInput, 250);
-  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
-  const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [range, setRange] = useState<DateRange>({ from: null, to: null });
   const [sortPreset, setSortPreset] = useState<SortPreset>("newest");
   const [sortKey, setSortKey] = useState<SortKey>("first_seen");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
-  const availableRoles = useMemo(() => deriveAvailableRoles(jobs), [jobs]);
-  const locationChips = useMemo(() => deriveLocationChips(jobs), [jobs]);
-
   const filtered = useMemo(() => {
-    const list = filterJobsPortal(
-      jobs,
-      {
-        search: debouncedSearch,
-        roles: selectedRoles,
-        locations: selectedLocations,
-        companies: selectedCompanies,
-        range,
-      },
-      availableRoles,
-    );
+    const list = filterJobsPortal(jobs, {
+      search: debouncedSearch,
+      companies: selectedCompanies,
+      range,
+    });
     return sortJobs(list, sortKey, sortDir);
-  }, [
-    jobs,
-    debouncedSearch,
-    selectedRoles,
-    selectedLocations,
-    selectedCompanies,
-    range,
-    availableRoles,
-    sortKey,
-    sortDir,
-  ]);
+  }, [jobs, debouncedSearch, selectedCompanies, range, sortKey, sortDir]);
 
   const activeCompany =
     selectedCompanies.length === 1 ? selectedCompanies[0] : null;
@@ -136,20 +113,6 @@ export default function App() {
                 filteredCount={filtered.length}
                 searchInput={searchInput}
                 onSearchInputChange={setSearchInput}
-                roles={availableRoles}
-                selectedRoles={selectedRoles}
-                onToggleRole={(id) =>
-                  setSelectedRoles((prev) =>
-                    prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id],
-                  )
-                }
-                locationChips={locationChips}
-                selectedLocations={selectedLocations}
-                onToggleLocation={(loc) =>
-                  setSelectedLocations((prev) =>
-                    prev.includes(loc) ? prev.filter((l) => l !== loc) : [...prev, loc],
-                  )
-                }
                 sortPreset={sortPreset}
                 onSortPresetChange={handleSortPresetChange}
               />
