@@ -40,7 +40,7 @@ Preview deployments only (`vercel.json` disables production deploys from `main`)
 | Field | Use |
 |-------|-----|
 | `last_updated` | Header metadata |
-| `first_seen` | Sort default, date range, KPI “new this week”, trend chart |
+| `first_seen` | Sort default, date range, KPI “new this week” |
 | `company`, `title`, `location`, `link` | Table and filters |
 | `location_listed` | “location not listed” tag |
 

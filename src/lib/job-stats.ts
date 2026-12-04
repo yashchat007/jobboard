@@ -1,6 +1,6 @@
-import { differenceInCalendarDays, subDays } from "date-fns";
+import { subDays } from "date-fns";
 import type { Job } from "@/types/job";
-import { formatDay, parseDay } from "@/lib/utils";
+import { parseDay } from "@/lib/utils";
 
 export type SortKey = "first_seen" | "company" | "title" | "location";
 export type SortDir = "asc" | "desc";
@@ -85,45 +85,4 @@ export function topCompanies(
     .map(([company, count]) => ({ company, count }))
     .sort((a, b) => b.count - a.count || a.company.localeCompare(b.company))
     .slice(0, limit);
-}
-
-export interface TrendPoint {
-  date: string;
-  count: number;
-  label: string;
-}
-
-export function listingsTrend(jobs: Job[]): TrendPoint[] {
-  const map = new Map<string, number>();
-  let missingDate = 0;
-  for (const j of jobs) {
-    const d = parseDay(j.first_seen);
-    if (!d) {
-      missingDate++;
-      continue;
-    }
-    const key = formatDay(d);
-    map.set(key, (map.get(key) ?? 0) + 1);
-  }
-  const points = [...map.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, count]) => ({
-      date,
-      count,
-      label: date,
-    }));
-  if (missingDate > 0) {
-    points.push({
-      date: "unknown",
-      count: missingDate,
-      label: "No date",
-    });
-  }
-  return points;
-}
-
-export function daysSinceFirstSeen(job: Job, today = new Date()): number | null {
-  const d = parseDay(job.first_seen);
-  if (!d) return null;
-  return differenceInCalendarDays(today, d);
 }

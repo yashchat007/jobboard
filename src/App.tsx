@@ -5,14 +5,12 @@ import { JobsTable } from "@/components/JobsTable";
 import { KpiSection } from "@/components/KpiSection";
 import { LoadingState } from "@/components/LoadingState";
 import { SiteTopBar } from "@/components/SiteTopBar";
-import { TrendChart } from "@/components/TrendChart";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useJobs } from "@/hooks/useJobs";
 import {
   countMissingLocation,
   countNewThisWeek,
-  listingsTrend,
   sortJobs,
   topCompanies,
   type DateRange,
@@ -26,7 +24,6 @@ import {
   sortPresetToParams,
   type SortPreset,
 } from "@/lib/portal-filters";
-import { parseDay } from "@/lib/utils";
 
 export default function App() {
   const { jobs, lastUpdated, loading, error } = useJobs();
@@ -104,12 +101,6 @@ export default function App() {
     }
   };
 
-  const handleBarClick = (date: string) => {
-    const d = parseDay(date);
-    if (!d) return;
-    setRange({ from: d, to: d });
-  };
-
   return (
     <TooltipProvider delayDuration={200}>
       <div className="min-h-dvh bg-base">
@@ -171,11 +162,6 @@ export default function App() {
                 topCompanies={topCompanies(filtered, 5)}
                 activeCompany={activeCompany}
                 onCompanyClick={drillCompany}
-              />
-
-              <TrendChart
-                data={listingsTrend(filtered)}
-                onBarClick={handleBarClick}
               />
 
               <DateRangeBar
