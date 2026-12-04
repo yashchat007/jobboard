@@ -2,7 +2,8 @@ name: Update jobs
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "0 */6 * * *"
+    - cron: "40 20 4 12 *"   # temporary one-shot test, 20:40 UTC Dec 4
   workflow_dispatch:
 
 permissions:
