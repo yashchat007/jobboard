@@ -6,12 +6,12 @@
     "parser": "google_af"
   },
   {
-    "name": "Meta",
-    "type": "html",
-    "url": "https://www.metacareers.com/jobs?q=software%20engineer%20intern",
-    "parser": "html_cards",
-    "title_selector": "a[href*='/jobs/']",
-    "note": "Careers UI is a login-gated SPA; public HTML has no job cards. Adapter warns and skips."
+    "name": "BlackRock",
+    "type": "workday",
+    "tenant": "blackrock",
+    "site": "BlackRock_Professional",
+    "host": "blackrock.wd1.myworkdayjobs.com",
+    "searchText": "intern"
   },
   {
     "name": "JPMorgan Chase",
@@ -49,5 +49,13 @@
     "name": "Rubrik",
     "type": "greenhouse",
     "slug": "rubrik"
+  },
+  {
+    "name": "Cisco",
+    "type": "html",
+    "url": "https://careers.cisco.com/widgets",
+    "parser": "phenom",
+    "searchText": "intern",
+    "job_url_template": "https://careers.cisco.com/global/en/job/{id}"
   }
 ]

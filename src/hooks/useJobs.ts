@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { jobsJsonUrl } from "@/lib/jobs-url";
 import type { Job, JobsPayload } from "@/types/job";
 
 interface JobsState {
@@ -18,7 +19,7 @@ export function useJobs(): JobsState {
 
   useEffect(() => {
     let cancelled = false;
-    const url = `${import.meta.env.BASE_URL}jobs.json`;
+    const url = jobsJsonUrl();
 
     fetch(url, { cache: "no-store" })
       .then((r) => {
