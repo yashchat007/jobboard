@@ -59,11 +59,11 @@ export function FilterToolbar({
       aria-label="Filters"
       data-testid="filter-toolbar"
     >
-      <div className="flex flex-col gap-2 md:flex-row md:items-center">
+      <div className="flex max-w-full flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
         <select
           value={sortPreset}
           onChange={(e) => onSortPresetChange(e.target.value as SortPreset)}
-          className="pill-control pressable w-full md:w-[10.5rem] md:shrink-0"
+          className="pill-control pressable w-full shrink-0 md:w-[11rem]"
           data-testid="sort-control"
           aria-label="Sort roles"
         >
@@ -74,14 +74,14 @@ export function FilterToolbar({
           ))}
         </select>
 
-        <div className="grid grid-cols-2 gap-2 md:flex md:flex-1 md:items-center md:gap-2">
+        <div className="grid max-w-full grid-cols-2 gap-2 md:flex md:shrink-0 md:gap-2">
           <DatePickerField
             label="From"
             value={range.from}
             onChange={(from) => onRangeChange({ ...range, from })}
             testId="date-from"
             compact
-            className="w-full"
+            className="min-w-0 w-full md:w-[11rem] md:shrink-0"
           />
           <DatePickerField
             label="To"
@@ -89,7 +89,7 @@ export function FilterToolbar({
             onChange={(to) => onRangeChange({ ...range, to })}
             testId="date-to"
             compact
-            className="w-full"
+            className="min-w-0 w-full md:w-[11rem] md:shrink-0"
           />
         </div>
 
@@ -98,7 +98,7 @@ export function FilterToolbar({
             type="button"
             variant="ghost"
             size="sm"
-            className="pressable h-9 shrink-0 rounded-full px-3 md:ml-auto"
+            className="pressable h-9 shrink-0 rounded-full px-3"
             onClick={onClearRange}
           >
             Clear dates <X className="h-3 w-3" />

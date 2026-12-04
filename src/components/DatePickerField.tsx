@@ -33,8 +33,8 @@ export function DatePickerField({
           variant="outline"
           size="sm"
           className={cn(
-            "pill-control justify-start gap-2 font-mono text-xs font-normal shadow-none",
-            compact ? "h-9 min-w-0 w-full px-2.5" : "h-9 min-w-[9.5rem]",
+            "pill-control max-w-full justify-start gap-2 font-mono text-xs font-normal shadow-none",
+            compact ? "h-9 px-2.5" : "h-9 min-w-[9.5rem]",
             !value && "text-muted",
             className,
           )}
