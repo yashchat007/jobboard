@@ -4,7 +4,7 @@ A static list of **SWE intern** postings in **India**, refreshed from public car
 
 ## Edit the watch list
 
-- `companies.json` — companies to scrape. Each entry needs `name`, `type` (`greenhouse` | `lever` | `ashby` | `html`), plus a board `slug` (ATS types) or a public `url` (HTML/JSON). Optional `parser` tells the script how to read HTML/JSON sources.
+- `companies.json` — companies to scrape. Each entry needs `name` and `type` (`greenhouse` | `lever` | `ashby` | `workday` | `html`). ATS boards use a `slug`. Workday boards use `tenant` and `site` (optional `host`, default `{tenant}.wd1.myworkdayjobs.com`). HTML/JSON sources use a public `url` plus a `parser` (`google_af`, `amazon_json`, `oracle_hcm`, `atom`, `atlassian_table`, `phenom`).
 - `titles.json` — case-insensitive **substring** keywords. A posting is kept only if the title looks like an intern role **and** matches one of these strings.
 
 Then run **Update jobs** once (Actions → workflow → Run workflow), or wait for the next cron.

@@ -6,12 +6,12 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from html import unescape
-from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
@@ -64,25 +64,66 @@ def load_json(path: Path, default: Any) -> Any:
         return json.load(f)
 
 
+def http_request(
+    url: str,
+    method: str = "GET",
+    data: bytes | None = None,
+    extra_headers: dict[str, str] | None = None,
+) -> tuple[str, str, bytes]:
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json, application/atom+xml, text/html;q=0.9,*/*;q=0.8",
+    }
+    if extra_headers:
+        headers.update(extra_headers)
+    delay = 1.5
+    last_err: Exception | None = None
+    for attempt in range(4):
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                body = resp.read()
+                ctype = resp.headers.get("Content-Type", "")
+                return resp.geturl(), ctype, body
+        except urllib.error.HTTPError as e:
+            last_err = FetchError(f"HTTP {e.code} for {url}")
+            if e.code in (429, 503) and attempt < 3:
+                time.sleep(delay)
+                delay *= 2
+                continue
+            raise last_err from e
+        except Exception as e:  # noqa: BLE001
+            last_err = FetchError(f"{type(e).__name__}: {e}")
+            if attempt < 3:
+                time.sleep(delay)
+                delay *= 2
+                continue
+            raise last_err from e
+    raise last_err or FetchError(f"request failed for {url}")
+
+
 def http_get(url: str) -> tuple[str, str, bytes]:
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/json, application/atom+xml, text/html;q=0.9,*/*;q=0.8",
-        },
-        method="GET",
-    )
+    return http_request(url)
+
+
+def http_json(
+    url: str,
+    method: str = "GET",
+    payload: Any = None,
+    extra_headers: dict[str, str] | None = None,
+) -> Any:
+    data = None
+    headers = dict(extra_headers or {})
+    if payload is not None:
+        data = json.dumps(payload).encode("utf-8")
+        headers.setdefault("Content-Type", "application/json")
+        headers.setdefault("Accept", "application/json")
+        method = method or "POST"
+    _final, ctype, body = http_request(url, method=method, data=data, extra_headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-            body = resp.read()
-            ctype = resp.headers.get("Content-Type", "")
-            final = resp.geturl()
-            return final, ctype, body
-    except urllib.error.HTTPError as e:
-        raise FetchError(f"HTTP {e.code} for {url}") from e
-    except Exception as e:  # noqa: BLE001 — keep going per company
-        raise FetchError(f"{type(e).__name__}: {e}") from e
+        return json.loads(body.decode("utf-8"))
+    except json.JSONDecodeError as e:
+        raise FetchError(f"JSON parse error ({ctype}): {e}") from e
 
 
 def is_intern_title(title: str) -> bool:
@@ -149,11 +190,7 @@ def job_key(job: dict[str, Any]) -> str:
 
 
 def fetch_json(url: str) -> Any:
-    _final, ctype, body = http_get(url)
-    try:
-        return json.loads(body.decode("utf-8"))
-    except json.JSONDecodeError as e:
-        raise FetchError(f"JSON parse error ({ctype}): {e}") from e
+    return http_json(url)
 
 
 def greenhouse_jobs(slug: str) -> list[dict[str, Any]]:
@@ -386,51 +423,180 @@ def google_af_jobs(url: str) -> list[dict[str, Any]]:
     return out
 
 
-class _LinkParser(HTMLParser):
-    def __init__(self, href_substr: str) -> None:
-        super().__init__()
-        self.href_substr = href_substr
-        self.rows: list[tuple[str, str]] = []
-        self._cur_href: str | None = None
-        self._buf: list[str] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag != "a":
-            return
-        href = dict(attrs).get("href") or ""
-        if self.href_substr in href:
-            self._cur_href = href
-            self._buf = []
-
-    def handle_data(self, data: str) -> None:
-        if self._cur_href is not None:
-            self._buf.append(data)
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag == "a" and self._cur_href is not None:
-            title = unescape(" ".join(self._buf)).strip()
-            if title:
-                self.rows.append((self._cur_href, title))
-            self._cur_href = None
+N_LOCATIONS_RE = re.compile(r"\d+\s+Locations?", re.I)
 
 
-def html_card_jobs(url: str, title_selector: str) -> list[dict[str, Any]]:
-    _final, _ctype, body = http_get(url)
-    html = body.decode("utf-8", errors="replace")
-    # Only a tiny selector subset: a[href*='...']
-    m = re.search(r"a\[href\*=['\"]([^'\"]+)['\"]\]", title_selector or "")
-    needle = m.group(1) if m else "/jobs/"
-    parser = _LinkParser(needle)
-    parser.feed(html)
-    out = []
-    for href, title in parser.rows:
-        link = urllib.parse.urljoin(url, href)
-        out.append({"id": link, "title": title, "location": "", "link": link})
-    if len(out) < 3:
-        raise FetchError(
-            "no job cards in HTML (likely a JavaScript app or login wall); "
-            "needs a public JSON endpoint"
+def workday_detail_locations(host: str, tenant: str, site: str, external_path: str) -> str | None:
+    url = f"https://{host}/wday/cxs/{tenant}/{site}{external_path}"
+    referer = f"https://{host}/{site}"
+    try:
+        data = http_json(url, extra_headers={"Accept": "application/json", "Referer": referer})
+    except FetchError:
+        return None
+    info = data.get("jobPostingInfo") if isinstance(data, dict) else None
+    if not isinstance(info, dict):
+        return None
+    extras = info.get("additionalLocations") or []
+    if isinstance(extras, str):
+        extras = [extras]
+    return location_text(info.get("location"), info.get("jobLocation"), *extras)
+
+
+def workday_jobs(company: dict[str, Any]) -> list[dict[str, Any]]:
+    tenant = company.get("tenant") or ""
+    site = company.get("site") or ""
+    if not tenant or not site:
+        raise FetchError("workday entries need tenant and site")
+    host = company.get("host") or f"{tenant}.wd1.myworkdayjobs.com"
+    search = company.get("searchText")
+    if search is None:
+        search = "intern"
+    limit = int(company.get("limit") or 20)
+    list_url = f"https://{host}/wday/cxs/{tenant}/{site}/jobs"
+    referer = f"https://{host}/{site}"
+    headers = {
+        "Accept": "application/json",
+        "Origin": f"https://{host}",
+        "Referer": referer,
+    }
+    out: list[dict[str, Any]] = []
+    offset = 0
+    total = None
+    detail_budget = 40
+    while True:
+        data = http_json(
+            list_url,
+            method="POST",
+            payload={
+                "appliedFacets": {},
+                "limit": limit,
+                "offset": offset,
+                "searchText": search,
+            },
+            extra_headers=headers,
         )
+        postings = data.get("jobPostings") if isinstance(data, dict) else None
+        if not isinstance(postings, list):
+            raise FetchError("Workday response missing jobPostings")
+        if total is None:
+            total = data.get("total")
+        if not postings:
+            break
+        for raw in postings:
+            path = raw.get("externalPath") or ""
+            loc = (raw.get("locationsText") or "").strip()
+            listed_hidden = bool(N_LOCATIONS_RE.search(loc))
+            if listed_hidden and detail_budget > 0:
+                detailed = workday_detail_locations(host, tenant, site, path)
+                detail_budget -= 1
+                if detailed:
+                    loc = detailed
+                    listed_hidden = False
+            link = f"https://{host}/{site}{path}" if path else ""
+            jid = None
+            if path and "_" in path:
+                jid = path.rsplit("_", 1)[-1]
+            job = {
+                "id": jid or path,
+                "title": raw.get("title") or "",
+                "location": loc,
+                "link": link,
+            }
+            if listed_hidden and not is_india_location(loc):
+                # List endpoint hid cities; keep the row and let the filter treat it as unlisted.
+                job["location"] = ""
+            out.append(job)
+        offset += len(postings)
+        if total is not None and offset >= int(total):
+            break
+        if len(postings) < limit or offset > 500:
+            break
+        time.sleep(0.35)
+    if not out:
+        raise FetchError("Workday returned no job postings")
+    return out
+
+
+def phenom_jobs(company: dict[str, Any]) -> list[dict[str, Any]]:
+    url = company.get("url") or ""
+    if not url:
+        raise FetchError("missing phenom widgets url")
+    keywords = company.get("searchText")
+    if keywords is None:
+        keywords = "intern"
+    size = int(company.get("limit") or 50)
+    origin = urllib.parse.urljoin(url, "/")
+    headers = {
+        "Accept": "application/json",
+        "Origin": origin.rstrip("/"),
+        "Referer": urllib.parse.urljoin(origin, "global/en/search-results"),
+    }
+    out: list[dict[str, Any]] = []
+    start = 0
+    total = None
+    while True:
+        payload = {
+            "lang": company.get("lang") or "en_global",
+            "deviceType": "desktop",
+            "country": "global",
+            "pageName": "search-results",
+            "ddoKey": "refineSearch",
+            "sortBy": "",
+            "subsearch": "",
+            "from": start,
+            "jobs": True,
+            "counts": True,
+            "all_fields": ["category", "country", "state", "city", "type"],
+            "size": size,
+            "clearAll": False,
+            "jdsource": "facets",
+            "isSliderEnable": False,
+            "pageId": "page11",
+            "siteType": "external",
+            "keywords": keywords,
+            "global": True,
+            "selected_fields": {},
+        }
+        data = http_json(url, method="POST", payload=payload, extra_headers=headers)
+        refine = (data or {}).get("refineSearch") or {}
+        jobs = ((refine.get("data") or {}).get("jobs")) if isinstance(refine, dict) else None
+        if not isinstance(jobs, list):
+            raise FetchError("Phenom refineSearch returned no jobs list")
+        if total is None:
+            total = refine.get("totalHits")
+        if not jobs:
+            break
+        for raw in jobs:
+            locs = [
+                raw.get("location"),
+                raw.get("city"),
+                raw.get("state"),
+                raw.get("country"),
+            ]
+            locs.extend(raw.get("multi_location") or [])
+            jid = raw.get("jobId") or raw.get("reqId")
+            link = ""
+            if jid:
+                link = f"https://careers.cisco.com/global/en/job/{jid}"
+            if company.get("job_url_template") and jid:
+                link = company["job_url_template"].format(id=jid)
+            elif raw.get("applyUrl") and not jid:
+                link = raw.get("applyUrl")
+            out.append(
+                {
+                    "id": jid,
+                    "title": raw.get("title") or "",
+                    "location": location_text(*locs),
+                    "link": link,
+                }
+            )
+        start += len(jobs)
+        if total is not None and start >= int(total):
+            break
+        if len(jobs) < size or start > 400:
+            break
+    if not out:
+        raise FetchError("Phenom returned no job rows")
     return out
 
 
@@ -462,7 +628,8 @@ PARSERS = {
     "oracle_hcm": lambda c: oracle_hcm_jobs(c["url"], c.get("job_url_template") or ""),
     "atom": lambda c: atom_jobs(c["url"]),
     "atlassian_table": lambda c: atlassian_jobs(c["url"]),
-    "html_cards": lambda c: html_card_jobs(c["url"], c.get("title_selector") or ""),
+    "phenom": lambda c: phenom_jobs(c),
+    "workday": lambda c: workday_jobs(c),
 }
 
 
@@ -484,8 +651,12 @@ def fetch_company(company: dict[str, Any]) -> list[dict[str, Any]]:
         if not slug:
             raise FetchError("missing ashby slug")
         return ashby_jobs(slug)
+    if ctype == "workday":
+        return workday_jobs(company)
     if ctype == "html":
-        parser = company.get("parser") or "html_cards"
+        parser = company.get("parser") or ""
+        if not parser:
+            raise FetchError("html entries need a parser")
         fn = PARSERS.get(parser)
         if not fn:
             raise FetchError(f"unknown html parser {parser}")
