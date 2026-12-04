@@ -9,12 +9,10 @@
 
 :root {
   color-scheme: dark;
-  /* Live-demo triad (PALETTE.md) */
   --triad-base: #1d2633;
   --triad-surface: #917d88;
   --triad-accent: #d55654;
   --base: var(--triad-base);
-  /* Glass: white-alpha + sampled surface tint */
   --glass-fill: rgba(255, 255, 255, 0.09);
   --glass-fill-tinted: color-mix(
     in srgb,
@@ -47,7 +45,6 @@
   --frost-shell-fill: var(--glass-fill);
   --glass-rim: var(--glass-border);
   --glass-edge-highlight: rgba(255, 255, 255, 0.45);
-  /* container.js:170 */
   --shadow-diffuse: 0 22px 44px rgba(0, 0, 0, 0.16);
   --radius-card: 14px;
   --glass-paper: #ffffff;

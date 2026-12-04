@@ -45,7 +45,7 @@ export function LiquidGlassApplyLink({
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "pressable inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-accent px-3 text-xs font-medium text-accent-on hover:bg-[var(--accent-hover)]",
+        "pressable inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-accent bg-transparent px-3 text-xs font-medium text-accent-link hover:bg-accent-tint",
         compact && "px-2.5",
         className,
       )}

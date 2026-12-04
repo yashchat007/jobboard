@@ -1,8 +1,7 @@
-import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { ChevronDown, ChevronUp, Star } from "lucide-react";
 import { CompanyCareersLink } from "@/components/CompanyCareersLink";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { LiquidGlassApplyLink } from "@/components/liquid/LiquidGlassApplyLink";
-import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SortDir, SortKey } from "@/lib/job-stats";
 import type { Job } from "@/types/job";
@@ -55,7 +54,7 @@ export function RolesTable({
                 <button
                   type="button"
                   onClick={() => onSort(col.key)}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wide text-muted hover:text-foreground focus-visible:text-foreground focus-visible:outline-none"
+                  className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wide text-muted hover:text-foreground focus-visible:outline-none"
                 >
                   {col.label}
                   <SortIcon active={sortKey === col.key} dir={sortDir} />

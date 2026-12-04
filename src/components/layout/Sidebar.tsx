@@ -30,7 +30,7 @@ function SmartListButton({
       className={cn(
         "pressable w-full rounded-full px-2.5 py-1.5 text-left text-sm transition-colors",
         active
-          ? "bg-accent font-medium text-accent-on shadow-sm"
+          ? "font-medium text-foreground shadow-sm ring-1 ring-inset ring-[color:color-mix(in_srgb,var(--accent)_45%,transparent)]"
           : "text-muted hover:bg-hover hover:text-foreground",
       )}
       data-testid={testId}

@@ -1,4 +1,5 @@
 import { LiquidGlass } from "@/components/liquid/LiquidGlass";
+import { cn } from "@/lib/utils";
 
 interface KpiCardsProps {
   currentlyOpen: number;
@@ -12,14 +13,16 @@ function KpiCard({
   label,
   value,
   sub,
+  highlight,
 }: {
   label: string;
   value: string | number;
   sub?: string;
+  highlight?: boolean;
 }) {
   return (
     <LiquidGlass
-      className="kpi-card-accent h-[4.25rem]"
+      className={highlight ? "kpi-card-accent h-[4.25rem]" : "h-[4.25rem]"}
       contentClassName="flex h-full items-center justify-between gap-3 px-4 py-2"
       radius={14}
       strength={12}
@@ -29,12 +32,17 @@ function KpiCard({
           {label}
         </p>
         {sub ? (
-          <p className="mt-0.5 truncate text-[11px] leading-tight text-muted/90">
+          <p className="mt-0.5 truncate text-[11px] leading-tight text-muted">
             {sub}
           </p>
         ) : null}
       </div>
-      <p className="font-numeric shrink-0 text-xl font-semibold text-accent-num">
+      <p
+        className={cn(
+          "font-numeric shrink-0 text-xl font-semibold",
+          highlight ? "text-accent-num" : "text-foreground",
+        )}
+      >
         {value}
       </p>
     </LiquidGlass>
@@ -59,7 +67,12 @@ export function KpiCards({
       aria-label="Key metrics"
       data-testid="kpi-section"
     >
-      <KpiCard label="Currently open" value={currentlyOpen} sub={inViewSub} />
+      <KpiCard
+        label="Currently open"
+        value={currentlyOpen}
+        sub={inViewSub}
+        highlight
+      />
       <KpiCard
         label="New this week"
         value={newThisWeek}

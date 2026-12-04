@@ -47,7 +47,7 @@ export function LiquidGlass({
   return (
     <div
       ref={rootRef}
-      className={cn(className)}
+      className={cn("ps-glass", className)}
       style={{
         ["--g-radius" as string]: `${radius}px`,
         ["--g-tint" as string]: "10",

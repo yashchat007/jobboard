@@ -67,7 +67,7 @@ export function CompanyLogo({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[rgba(255,255,255,0.92)] font-mono text-xs font-semibold text-accent-on ring-1 ring-white/15",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[color:color-mix(in_srgb,var(--c-text)_92%,var(--c-base))] font-mono text-xs font-semibold text-[color:var(--c-base)] ring-1 ring-[color:color-mix(in_srgb,var(--c-text)_20%,transparent)]",
         className,
       )}
       style={{ width: size, height: size }}

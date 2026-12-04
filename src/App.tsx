@@ -264,7 +264,8 @@ export default function App() {
                       variant="ghost"
                       className={cn(
                         "h-7 rounded-full px-3 text-xs",
-                        rolesView === "cards" && "bg-accent text-accent-on hover:bg-accent",
+                        rolesView === "cards" &&
+                          "bg-accent text-accent-on hover:bg-accent",
                       )}
                       onClick={() => setRolesView("cards")}
                       data-testid="roles-view-cards"
@@ -277,7 +278,8 @@ export default function App() {
                       variant="ghost"
                       className={cn(
                         "h-7 rounded-full px-3 text-xs",
-                        rolesView === "table" && "bg-accent text-accent-on hover:bg-accent",
+                        rolesView === "table" &&
+                          "bg-accent text-accent-on hover:bg-accent",
                       )}
                       onClick={() => setRolesView("table")}
                       data-testid="roles-view-table"

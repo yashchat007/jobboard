@@ -23,7 +23,7 @@ function MobileListPill({
       className={cn(
         "pressable shrink-0 snap-start whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition-colors",
         active
-          ? "bg-accent font-medium text-accent-on"
+          ? "border border-border bg-hover font-medium text-foreground ring-1 ring-inset ring-[color:color-mix(in_srgb,var(--accent)_45%,transparent)]"
           : "border border-border bg-surface text-muted",
       )}
     >
