@@ -60,7 +60,10 @@ export function JobsTable({
         </CardHeader>
         <CardContent className="p-0 sm:p-4 sm:pt-0">
           {jobs.length === 0 ? (
-            <p className="px-4 py-12 text-center text-sm text-muted sm:px-0">
+            <p
+              className="px-4 py-12 text-center text-sm text-muted sm:px-0"
+              data-testid="filter-empty-state"
+            >
               No matching openings. Adjust filters or date range.
             </p>
           ) : (
@@ -91,6 +94,7 @@ export function JobsTable({
                       <tr
                         key={rowId(job, i)}
                         className="border-b border-border/80 transition-colors hover:bg-accent-tint"
+                        {...(i === 0 ? { "data-testid": "jobs-row-first" } : {})}
                       >
                         <td className="px-3 py-3 font-mono text-xs tabular-nums text-muted">
                           {job.first_seen || "—"}

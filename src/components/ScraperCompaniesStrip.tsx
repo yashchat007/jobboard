@@ -40,7 +40,8 @@ export function ScraperCompaniesStrip({
                 <div
                   className={cn(
                     "inline-flex max-w-full items-center gap-0.5 rounded-full border border-border bg-surface py-1 pl-2.5 pr-1 text-left text-xs text-foreground transition-colors",
-                    active && "border-accent bg-accent-tint-strong ring-1 ring-accent/40",
+                    active &&
+                      "border-accent bg-accent-tint-strong ring-1 ring-accent/40",
                   )}
                   data-testid={`scraper-company-${entry.name}`}
                 >

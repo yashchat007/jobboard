@@ -30,7 +30,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
           "inline-flex h-8 w-8 items-center justify-center rounded-md font-mono text-xs tabular-nums text-foreground hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
         ),
         selected:
-          "bg-accent text-accent-text hover:bg-accent hover:text-accent-text focus:bg-accent focus:text-accent-text",
+          "bg-accent text-accent-on hover:bg-accent hover:text-accent-on focus:bg-accent focus:text-accent-on",
         today: "bg-accent-tint-strong font-semibold",
         outside: "text-muted opacity-50",
         disabled: "text-muted opacity-40",
