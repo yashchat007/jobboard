@@ -1,9 +1,9 @@
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { CompanyCareersLink } from "@/components/CompanyCareersLink";
 import { CompanyFilterButton } from "@/components/CompanyFilterButton";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { Badge } from "@/components/ui/badge";
-import { LiquidGlassApplyLink } from "@/components/liquid/LiquidGlassApplyLink";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn, pluralize } from "@/lib/utils";
@@ -60,16 +60,16 @@ export function JobsTable({
         </CardHeader>
         <CardContent className="p-0 sm:p-4 sm:pt-0">
           {jobs.length === 0 ? (
-            <p className="px-4 py-12 text-center text-sm text-muted sm:px-0">
+            <p
+              className="px-4 py-12 text-center text-sm text-muted sm:px-0"
+              data-testid="filter-empty-state"
+            >
               No matching openings. Adjust filters or date range.
             </p>
           ) : (
             <>
               <div className="hidden overflow-x-auto md:block">
-                <table
-                  className="w-full border-collapse text-sm tabular-nums"
-                  data-testid="roles-table"
-                >
+                <table className="w-full border-collapse text-sm" data-testid="jobs-table">
                   <thead>
                     <tr className="border-b border-border text-left">
                       {columns.map((col) => (
@@ -139,7 +139,21 @@ export function JobsTable({
                         </td>
                         <td className="px-3 py-3">
                           {job.link ? (
-                            <LiquidGlassApplyLink href={job.link} />
+                            <Button
+                              asChild
+                              variant="default"
+                              size="sm"
+                              className="h-8"
+                            >
+                              <a
+                                href={job.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Apply
+                                <ExternalLink className="h-3.5 w-3.5" />
+                              </a>
+                            </Button>
                           ) : (
                             <span className="font-mono text-xs text-muted">—</span>
                           )}
@@ -189,7 +203,11 @@ export function JobsTable({
                         </p>
                       </div>
                       {job.link ? (
-                        <LiquidGlassApplyLink href={job.link} compact />
+                        <Button asChild size="sm" className="h-8 shrink-0">
+                          <a href={job.link} target="_blank" rel="noopener noreferrer">
+                            Apply
+                          </a>
+                        </Button>
                       ) : null}
                     </div>
                     <p className="mt-2 text-xs text-muted">

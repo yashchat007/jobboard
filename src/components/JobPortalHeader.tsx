@@ -1,3 +1,4 @@
+import { LiquidGlass } from "@/components/liquid/LiquidGlass";
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -114,7 +115,8 @@ export function JobPortalHeader({
             </select>
           </label>
         </div>
-        <div className="relative mt-4">
+        <LiquidGlass className="mt-4 rounded-xl" contentClassName="p-0" radius={12}>
+        <div className="relative">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
             aria-hidden
@@ -127,8 +129,8 @@ export function JobPortalHeader({
             onBlur={() => setFocused(false)}
             placeholder="Search title, company, or location"
             className={cn(
-              "h-11 border-border bg-surface pl-10 pr-10 text-base shadow-none transition-colors",
-              focused && "border-accent bg-accent-tint ring-2 ring-accent",
+              "h-11 border-0 bg-transparent pl-10 pr-10 text-base shadow-none transition-colors",
+              focused && "bg-accent-tint ring-2 ring-accent",
             )}
             data-testid="portal-search"
             aria-label="Search jobs"
@@ -148,6 +150,7 @@ export function JobPortalHeader({
             </span>
           )}
         </div>
+        </LiquidGlass>
         <ScraperCompaniesStrip
           companies={scraperCompanies}
           loading={scraperCompaniesLoading}

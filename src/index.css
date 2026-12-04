@@ -7,7 +7,7 @@
   --font-serif: "Libre Baskerville", ui-serif, Georgia, serif;
 }
 
-/* Only three hex literals — see PALETTE.md */
+/* Exactly three hex literals — see PALETTE.md */
 :root {
   --c-base: #0e0d0c;
   --c-text: #ece7df;
@@ -19,35 +19,24 @@
   color-scheme: dark;
   --base: var(--c-base);
   --foreground: var(--c-text);
+  --control: color-mix(in srgb, var(--c-text) 10%, var(--c-base));
+  --surface: color-mix(in srgb, var(--c-text) 6%, var(--c-base));
+  --header: var(--c-base);
+  --cream: var(--c-text);
   --muted: color-mix(in srgb, var(--c-text) 50%, var(--c-base));
-  --glass-fill: color-mix(in srgb, var(--c-text) 8%, transparent);
-  --glass-border: color-mix(in srgb, var(--c-text) 14%, transparent);
-  --glass-hover: color-mix(in srgb, var(--c-text) 18%, transparent);
-  --panel: var(--glass-fill);
-  --surface: var(--glass-fill);
-  --raised: color-mix(in srgb, var(--c-text) 6%, transparent);
-  --border: var(--glass-border);
-  --border-strong: color-mix(in srgb, var(--c-text) 18%, transparent);
-  --hover: var(--glass-hover);
+  --border: color-mix(in srgb, var(--c-text) 14%, var(--c-base));
+  --track: var(--border);
   --accent: var(--c-accent);
-  --accent-hover: color-mix(in srgb, var(--c-accent) 86%, var(--c-base));
+  --accent-text: var(--c-base);
   --accent-link: var(--c-accent);
-  --accent-on: var(--c-base);
-  --accent-tint: color-mix(in srgb, var(--c-accent) 18%, transparent);
-  --accent-tint-strong: color-mix(in srgb, var(--c-accent) 28%, transparent);
-  --frost-fallback: var(--glass-fill);
-  --frost-fill: var(--glass-fill);
-  --frost-shell-fallback: var(--glass-fill);
-  --frost-shell-fill: var(--glass-fill);
-  --glass-rim: var(--glass-border);
-  --glass-edge-highlight: color-mix(in srgb, var(--c-text) 28%, transparent);
-  --shadow-diffuse: 0 25px 50px color-mix(in srgb, var(--c-base) 25%, transparent);
-  --radius-card: 14px;
+  --accent-tint: color-mix(in srgb, var(--c-accent) 16%, transparent);
+  --accent-tint-strong: color-mix(in srgb, var(--c-accent) 24%, var(--c-base));
   --glass-paper: var(--c-text);
   --glass-ink: var(--c-base);
-  --glass-backdrop: transparent;
-  --blob-a: color-mix(in srgb, var(--c-text) 6%, var(--c-base));
-  --blob-b: color-mix(in srgb, var(--c-accent) 8%, var(--c-base));
+  --frost-fill: color-mix(in srgb, var(--c-text) 8%, transparent);
+  --frost-fallback: var(--control);
+  --blob-a: color-mix(in srgb, var(--c-text) 18%, var(--c-base));
+  --blob-b: color-mix(in srgb, var(--c-accent) 20%, var(--c-base));
   --mask-solid: var(--c-base);
 }
 
@@ -55,16 +44,17 @@
   color-scheme: light;
   --base: var(--c-text);
   --foreground: var(--c-base);
+  --control: color-mix(in srgb, var(--c-base) 8%, var(--c-text));
+  --surface: color-mix(in srgb, var(--c-base) 5%, var(--c-text));
+  --header: var(--c-text);
+  --cream: var(--c-base);
   --muted: color-mix(in srgb, var(--c-base) 50%, var(--c-text));
-  --glass-fill: color-mix(in srgb, var(--c-base) 6%, transparent);
-  --glass-border: color-mix(in srgb, var(--c-base) 12%, transparent);
-  --glass-hover: color-mix(in srgb, var(--c-base) 16%, transparent);
-  --raised: color-mix(in srgb, var(--c-base) 5%, transparent);
-  --border-strong: color-mix(in srgb, var(--c-base) 16%, transparent);
-  --glass-edge-highlight: color-mix(in srgb, var(--c-base) 20%, transparent);
-  --shadow-diffuse: 0 25px 50px color-mix(in srgb, var(--c-base) 12%, transparent);
-  --blob-a: color-mix(in srgb, var(--c-base) 5%, var(--c-text));
-  --blob-b: color-mix(in srgb, var(--c-accent) 7%, var(--c-text));
+  --border: color-mix(in srgb, var(--c-base) 12%, var(--c-text));
+  --accent-tint-strong: color-mix(in srgb, var(--c-accent) 18%, var(--c-text));
+  --frost-fill: color-mix(in srgb, var(--c-base) 6%, transparent);
+  --frost-fallback: var(--control);
+  --blob-a: color-mix(in srgb, var(--c-base) 14%, var(--c-text));
+  --blob-b: color-mix(in srgb, var(--c-accent) 16%, var(--c-text));
   --mask-solid: var(--c-text);
 }
 
@@ -90,15 +80,6 @@
     font-family: var(--font-serif);
   }
 
-  .font-display {
-    font-family: var(--font-serif);
-  }
-
-  .font-numeric {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
@@ -107,48 +88,16 @@
     background-color: var(--base);
   }
 
-  .bg-panel {
-    background-color: var(--panel);
-  }
-
   .bg-surface {
     background-color: var(--surface);
   }
 
-  .bg-raised {
-    background-color: var(--raised);
+  .bg-control {
+    background-color: var(--control);
   }
 
-  .text-foreground {
-    color: var(--foreground);
-  }
-
-  .text-accent-on {
-    color: var(--accent-on);
-  }
-
-  .text-accent-num {
-    color: var(--accent);
-  }
-
-  .text-muted {
-    color: var(--muted);
-  }
-
-  .text-accent-link {
-    color: var(--accent-link);
-  }
-
-  .border-border {
-    border-color: var(--border);
-  }
-
-  .border-glass {
-    border-color: var(--border-strong);
-  }
-
-  .bg-accent {
-    background-color: var(--accent);
+  .bg-header {
+    background-color: var(--header);
   }
 
   .bg-accent-tint {
@@ -159,8 +108,40 @@
     background-color: var(--accent-tint-strong);
   }
 
-  .bg-hover {
-    background-color: var(--hover);
+  .text-cream {
+    color: var(--cream);
+  }
+
+  .text-foreground {
+    color: var(--foreground);
+  }
+
+  .text-muted {
+    color: var(--muted);
+  }
+
+  .text-accent-num {
+    color: var(--accent-link);
+  }
+
+  .text-accent-link {
+    color: var(--accent-link);
+  }
+
+  .border-border {
+    border-color: var(--border);
+  }
+
+  .border-accent {
+    border-color: var(--accent);
+  }
+
+  .bg-accent {
+    background-color: var(--accent);
+  }
+
+  .text-accent-text {
+    color: var(--accent-text);
   }
 
   .ring-accent {
@@ -174,160 +155,57 @@
 
   .link-accent:hover,
   .link-accent:focus-visible {
-    color: var(--accent-hover);
+    color: color-mix(in srgb, var(--accent) 86%, var(--foreground));
     text-decoration: underline;
     outline: none;
+  }
+
+  .frosted-glass {
+    background: var(--frost-fallback);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  @supports (
+    (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
+  ) {
+    .frosted-glass {
+      background: var(--frost-fill);
+      -webkit-backdrop-filter: blur(16px) saturate(130%);
+      backdrop-filter: blur(16px) saturate(130%);
+    }
   }
 
   .canvas-blobs {
     pointer-events: none;
     position: fixed;
     inset: 0;
-    overflow: hidden;
     z-index: 0;
+    overflow: hidden;
   }
 
   .canvas-blob {
     position: absolute;
     border-radius: 9999px;
-    filter: blur(110px);
+    filter: blur(100px);
   }
 
-  /* KPI row (main column) */
-  .canvas-blob-kpi {
-    width: 700px;
-    height: 700px;
-    left: max(6%, 0.25rem);
-    top: 10%;
+  .canvas-blob-a {
+    width: 560px;
+    height: 560px;
+    left: 12%;
+    top: 18%;
     background: var(--blob-a);
   }
 
-  /* Filter toolbar band */
-  .canvas-blob-toolbar {
-    width: 640px;
-    height: 640px;
-    left: 32%;
-    top: 22%;
+  .canvas-blob-b {
+    width: 480px;
+    height: 480px;
+    right: 8%;
+    top: 32%;
     background: var(--blob-b);
   }
 
-  /* Role card grid, lower right */
-  .canvas-blob-roles {
-    width: 680px;
-    height: 680px;
-    right: 2%;
-    bottom: 6%;
-    background: linear-gradient(45deg, var(--blob-a), var(--blob-b));
-  }
-
-  @media (min-width: 768px) {
-    .canvas-blob-kpi {
-      left: 26%;
-      top: 12%;
-    }
-
-    .canvas-blob-toolbar {
-      left: 46%;
-      top: 26%;
-    }
-
-    .canvas-blob-roles {
-      right: 5%;
-      bottom: 5%;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .canvas-blob-kpi {
-      left: 32%;
-    }
-
-    .canvas-blob-toolbar {
-      left: 42%;
-      top: 27%;
-    }
-
-    .canvas-blob-roles {
-      right: 8%;
-      bottom: 4%;
-    }
-  }
-
-  .glass-panel,
-  .frosted-glass,
-  .frosted-glass-shell {
-    position: relative;
-    isolation: isolate;
-    border-radius: var(--radius-card);
-    background: var(--frost-fallback);
-    border: 1px solid var(--glass-rim);
-    box-shadow: var(--shadow-diffuse),
-      inset 0 1px 0 var(--glass-edge-highlight);
-  }
-
-  .frosted-glass-shell {
-    --radius-card: 18px;
-    background: var(--frost-shell-fallback);
-  }
-
-  /* controls.css:9-23 fallback: blur(20px) + 1px white 20% border */
-  @supports (
-    (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
-  ) {
-    .glass-panel,
-    .frosted-glass {
-      background: var(--frost-fill);
-      border: 1px solid var(--glass-border);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      backdrop-filter: blur(20px) saturate(140%);
-    }
-
-    .frosted-glass-shell {
-      background: var(--frost-shell-fill);
-      border: 1px solid var(--glass-border);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      backdrop-filter: blur(20px) saturate(140%);
-    }
-  }
-
-  .gradient-ambient {
-    display: none;
-  }
-
-  .shell-hero-glow {
-    pointer-events: none;
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 9rem;
-    background: radial-gradient(
-      ellipse 80% 70% at 50% -30%,
-      color-mix(in srgb, var(--c-text) 6%, transparent),
-      transparent 70%
-    );
-    filter: blur(20px);
-  }
-
-  .pill-control {
-    height: 2.25rem;
-    border-radius: 9999px;
-    border: 1px solid var(--glass-border);
-    background: var(--glass-fill);
-    padding-inline: 0.75rem;
-    font-size: 0.75rem;
-    color: var(--foreground);
-    box-shadow: inset 1px 1px 0 var(--glass-edge-highlight);
-  }
-
-  .pill-control:hover {
-    background: var(--glass-hover);
-  }
-
-  .pill-control:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
-  }
-
-  /* Fixed scene sampled by @liquidglassjs/core refract layers */
   .ps-glass > .ps-glass__surface,
   .ps-glass > .ps-glass__tint,
   .ps-glass > .ps-glass__rim,
@@ -338,15 +216,14 @@
   .ps-glass > .ps-glass__content {
     position: relative;
     z-index: 2;
+    pointer-events: auto;
   }
 
   .liquid-scene {
     pointer-events: none;
     position: fixed;
     inset: 0;
-    z-index: 0;
     background-color: var(--base);
-    overflow: hidden;
   }
 
   .liquid-scene::before,
@@ -354,42 +231,38 @@
     content: "";
     position: absolute;
     border-radius: 9999px;
-    filter: blur(110px);
+    filter: blur(96px);
   }
 
   .liquid-scene::before {
-    width: 700px;
-    height: 700px;
-    left: 26%;
-    top: 12%;
+    width: 560px;
+    height: 560px;
+    left: 20%;
+    top: 22%;
     background: var(--blob-a);
   }
 
   .liquid-scene::after {
-    width: 640px;
-    height: 640px;
-    left: 42%;
-    top: 28%;
+    width: 440px;
+    height: 440px;
+    right: 10%;
+    top: 38%;
     background: var(--blob-b);
-  }
-
-  .kpi-card-accent {
-    border-top: 2px solid var(--accent);
   }
 
   .scroll-fade-x {
     mask-image: linear-gradient(
       to right,
       transparent,
-      var(--mask-solid) 1rem,
-      var(--mask-solid) calc(100% - 1rem),
+      var(--mask-solid) 0.75rem,
+      var(--mask-solid) calc(100% - 0.75rem),
       transparent
     );
     -webkit-mask-image: linear-gradient(
       to right,
       transparent,
-      var(--mask-solid) 1rem,
-      var(--mask-solid) calc(100% - 1rem),
+      var(--mask-solid) 0.75rem,
+      var(--mask-solid) calc(100% - 0.75rem),
       transparent
     );
   }
@@ -403,20 +276,6 @@
     display: none;
   }
 
-  .pressable {
-    transition: transform 150ms ease-out, background-color 150ms ease-out;
-  }
-
-  .pressable:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pressable:active:not(:disabled) {
-      transform: none;
-    }
-  }
-
   .rdp-root {
     --rdp-accent-color: var(--accent);
     --rdp-accent-background-color: var(--accent-tint-strong);
@@ -426,7 +285,7 @@
     font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--foreground);
-    background: var(--panel);
+    background: var(--surface);
   }
 
   .rdp-day_button:hover {

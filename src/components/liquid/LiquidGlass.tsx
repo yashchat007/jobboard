@@ -1,12 +1,10 @@
 import { mountGlass, type GlassInstance } from "@liquidglassjs/core";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { GLASS_MARGIN_PX, kpiGlassSurface } from "@/lib/liquid-glass-preset";
 import { cn } from "@/lib/utils";
-
-const GLASS_MARGIN = 28;
 
 export interface LiquidGlassProps {
   radius?: number;
-  strength?: number;
   className?: string;
   contentClassName?: string;
   children: ReactNode;
@@ -14,58 +12,65 @@ export interface LiquidGlassProps {
 
 export function LiquidGlass({
   radius = 14,
-  strength = 14,
   className,
   contentClassName,
   children,
 }: LiquidGlassProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const refractRef = useRef<HTMLDivElement>(null);
+  const [useGlass, setUseGlass] = useState(false);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setUseGlass(false);
+      return;
+    }
 
-    const opts = reduced
-      ? { mode: "frost" as const, radius, strength, tint: 10 }
-      : {
-          refract: refractRef.current ?? undefined,
-          mode: "auto" as const,
-          radius,
-          strength,
-          tint: 10,
-        };
+    setUseGlass(true);
 
-    const instance: GlassInstance = mountGlass(root, opts);
-    return () => instance.dispose();
-  }, [radius, strength]);
+    const opts = {
+      ...kpiGlassSurface({ radius }),
+      refract: refractRef.current ?? undefined,
+      mode: "svg" as const,
+    };
+
+    let instance: GlassInstance | undefined;
+    try {
+      instance = mountGlass(root, opts);
+    } catch {
+      return;
+    }
+    return () => {
+      instance?.dispose();
+      setUseGlass(false);
+    };
+  }, [radius]);
 
   return (
     <div
       ref={rootRef}
-      className={cn("ps-glass", className)}
+      className={cn(useGlass ? "ps-glass" : "frosted-glass", className)}
       style={{
         ["--g-radius" as string]: `${radius}px`,
-        ["--g-tint" as string]: "10",
-        ["--g-margin" as string]: `${GLASS_MARGIN}px`,
+        ["--g-tint" as string]: "9",
+        ["--g-margin" as string]: `${GLASS_MARGIN_PX}px`,
       }}
     >
-      <div
-        className="ps-glass__refract pointer-events-none"
-        ref={refractRef}
-        aria-hidden
-      >
-        <div className="ps-glass__refract-inner pointer-events-none">
-          <div className="liquid-scene" />
+      {useGlass ? (
+        <div
+          className="ps-glass__refract pointer-events-none"
+          ref={refractRef}
+          aria-hidden
+        >
+          <div className="ps-glass__refract-inner pointer-events-none">
+            <div className="liquid-scene" />
+          </div>
         </div>
-      </div>
-      <div className={cn("ps-glass__content relative z-10", contentClassName)}>
-        {children}
-      </div>
+      ) : null}
+      <div className={cn("ps-glass__content", contentClassName)}>{children}</div>
     </div>
   );
 }

@@ -1,62 +1,32 @@
-import { useCallback, useMemo, useState } from "react";
-import { ActiveCompanyChip } from "@/components/ActiveCompanyChip";
-import { EmptyState } from "@/components/EmptyState";
-import { ErrorState } from "@/components/ErrorState";
-import { FilterToolbar } from "@/components/FilterToolbar";
-import { HeroSection } from "@/components/HeroSection";
+import { useMemo, useState } from "react";
+import { DateRangeBar } from "@/components/DateRangeBar";
+import { JobPortalHeader } from "@/components/JobPortalHeader";
 import { JobsTable } from "@/components/JobsTable";
-import { KpiCards } from "@/components/KpiCards";
+import { KpiSection } from "@/components/KpiSection";
 import { LoadingState } from "@/components/LoadingState";
-import { MobileSmartListNav } from "@/components/MobileSmartListNav";
-import { RoleCardsList } from "@/components/RoleCardsList";
-import { ScraperCompaniesStrip } from "@/components/ScraperCompaniesStrip";
-import { TrendsChart } from "@/components/TrendsChart";
-import { AppShell } from "@/components/layout/AppShell";
-import { MainColumn } from "@/components/layout/MainColumn";
-import { Sidebar } from "@/components/layout/Sidebar";
-import { Button } from "@/components/ui/button";
+import { SiteTopBar } from "@/components/SiteTopBar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useJobs } from "@/hooks/useJobs";
-import { useSavedJobs } from "@/hooks/useSavedJobs";
 import { useScraperCompanies } from "@/hooks/useScraperCompanies";
 import {
-  buildCompanyCareersMap,
-  getCompanyCareersUrl,
-} from "@/lib/company-careers";
-import {
+  countMissingLocation,
   countNewThisWeek,
   sortJobs,
+  topCompanies,
   type DateRange,
   type SortDir,
   type SortKey,
 } from "@/lib/job-stats";
 import {
-  applySmartListFilter,
-  type SmartListId,
-} from "@/lib/smart-list";
+  buildCompanyCareersMap,
+  getCompanyCareersUrl,
+} from "@/lib/company-careers";
 import {
   filterJobsPortal,
+  sortParamsToPreset,
   sortPresetToParams,
   type SortPreset,
 } from "@/lib/portal-filters";
-import { cn } from "@/lib/utils";
-import type { Job } from "@/types/job";
-
-type RolesView = "cards" | "table";
-
-function jobStub(company: string, jobs: Job[]): Job {
-  return (
-    jobs.find((j) => j.company === company) ?? {
-      company,
-      title: "",
-      location: "",
-      link: "",
-      first_seen: "",
-      location_listed: true,
-    }
-  );
-}
 
 export default function App() {
   const { jobs, lastUpdated, loading, error } = useJobs();
@@ -64,17 +34,23 @@ export default function App() {
     companies: scraperCompanies,
     loading: scraperCompaniesLoading,
   } = useScraperCompanies();
-  const { saved, isSaved, toggleSaved } = useSavedJobs();
 
   const [searchInput, setSearchInput] = useState("");
-  const debouncedSearch = useDebouncedValue(searchInput, 250);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [range, setRange] = useState<DateRange>({ from: null, to: null });
-  const [sortPreset, setSortPreset] = useState<SortPreset>("newest");
   const [sortKey, setSortKey] = useState<SortKey>("first_seen");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [smartList, setSmartList] = useState<SmartListId>("all");
-  const [rolesView, setRolesView] = useState<RolesView>("cards");
+
+  const sortPreset = sortParamsToPreset(sortKey, sortDir);
+
+  const filtered = useMemo(() => {
+    const list = filterJobsPortal(jobs, {
+      search: searchInput,
+      companies: selectedCompanies,
+      range,
+    });
+    return sortJobs(list, sortKey, sortDir);
+  }, [jobs, searchInput, selectedCompanies, range, sortKey, sortDir]);
 
   const careersByCompany = useMemo(
     () => buildCompanyCareersMap(scraperCompanies),
@@ -83,25 +59,6 @@ export default function App() {
 
   const careersUrlFor = (company: string) =>
     getCompanyCareersUrl(company, careersByCompany);
-
-  const companyNames = useMemo(
-    () => scraperCompanies.map((c) => c.name).sort((a, b) => a.localeCompare(b)),
-    [scraperCompanies],
-  );
-
-  const portalFiltered = useMemo(() => {
-    const list = filterJobsPortal(jobs, {
-      search: debouncedSearch,
-      companies: selectedCompanies,
-      range,
-    });
-    return sortJobs(list, sortKey, sortDir);
-  }, [jobs, debouncedSearch, selectedCompanies, range, sortKey, sortDir]);
-
-  const filtered = useMemo(
-    () => applySmartListFilter(portalFiltered, smartList, saved),
-    [portalFiltered, smartList, saved],
-  );
 
   const activeCompany =
     selectedCompanies.length === 1 ? selectedCompanies[0] : null;
@@ -113,27 +70,7 @@ export default function App() {
     setSearchInput("");
   };
 
-  const selectCompanyFromSidebar = (company: string) => {
-    setSelectedCompanies([company]);
-    setSearchInput("");
-    setSmartList("by-company");
-  };
-
-  const selectCompanyFromChart = (company: string) => {
-    setSelectedCompanies([company]);
-    setSearchInput("");
-    setSmartList("by-company");
-  };
-
-  const clearAllFilters = useCallback(() => {
-    setSearchInput("");
-    setSelectedCompanies([]);
-    setRange({ from: null, to: null });
-    setSmartList("all");
-  }, []);
-
   const handleSortPresetChange = (preset: SortPreset) => {
-    setSortPreset(preset);
     const { key, dir } = sortPresetToParams(preset);
     setSortKey(key);
     setSortDir(dir);
@@ -141,185 +78,91 @@ export default function App() {
 
   const handleColumnSort = (key: SortKey) => {
     if (key === sortKey) {
-      const nextDir = sortDir === "asc" ? "desc" : "asc";
-      setSortDir(nextDir);
-      if (key === "first_seen") {
-        setSortPreset(nextDir === "desc" ? "newest" : "oldest");
-      } else if (key === "company" && nextDir === "asc") {
-        setSortPreset("company-az");
-      }
+      setSortDir(sortDir === "asc" ? "desc" : "asc");
     } else {
       setSortKey(key);
-      const dir: SortDir =
-        key === "first_seen" ? "desc" : key === "company" ? "asc" : "asc";
-      setSortDir(dir);
-      if (key === "first_seen" && dir === "desc") setSortPreset("newest");
-      else if (key === "first_seen" && dir === "asc") setSortPreset("oldest");
-      else if (key === "company") setSortPreset("company-az");
+      setSortDir(key === "first_seen" ? "desc" : "asc");
     }
   };
 
-  const hasActiveFilters =
-    debouncedSearch.trim().length > 0 ||
-    selectedCompanies.length > 0 ||
-    range.from !== null ||
-    range.to !== null ||
-    smartList !== "all";
-
-  const sidebar = (
-    <Sidebar
-      activeList={smartList}
-      onListChange={setSmartList}
-      companies={companyNames}
-      activeCompany={activeCompany}
-      onCompanySelect={selectCompanyFromSidebar}
-    />
-  );
-
   return (
     <TooltipProvider delayDuration={200}>
-      <AppShell
-        sidebar={sidebar}
-        mobileNav={
-          <MobileSmartListNav activeList={smartList} onListChange={setSmartList} />
-        }
-      >
-        {loading ? (
-          <LoadingState />
-        ) : error ? (
-          <ErrorState message={error} />
-        ) : jobs.length === 0 ? (
-          <EmptyState
-            title="No internships yet"
-            description="jobs.json is empty. Run the Update jobs workflow or check back after the next cron fetch."
-          />
-        ) : (
-          <MainColumn>
-            <HeroSection
-              lastUpdated={lastUpdated}
-              resultCount={filtered.length}
-              totalCount={jobs.length}
-            />
+      <div className="relative min-h-dvh bg-base">
+        <div className="canvas-blobs" aria-hidden>
+          <div className="canvas-blob canvas-blob-a" />
+          <div className="canvas-blob canvas-blob-b" />
+        </div>
+        <SiteTopBar />
+        <div className="relative z-[1] mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          {loading ? (
+            <div className="mt-2">
+              <LoadingState />
+            </div>
+          ) : error ? (
+            <div
+              className="mt-8 rounded-xl bg-control p-6 text-sm"
+              data-testid="error-state"
+            >
+              <p className="font-medium">Could not load openings</p>
+              <p className="mt-2 font-mono text-xs text-muted">{error}</p>
+            </div>
+          ) : jobs.length === 0 ? (
+            <div
+              className="mt-8 rounded-xl bg-control p-12 text-center text-sm text-muted"
+              data-testid="empty-state"
+            >
+              No internships in jobs.json yet. Run the Update jobs workflow or check
+              back after the next cron fetch.
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <JobPortalHeader
+                title="SWE intern openings"
+                lastUpdated={lastUpdated}
+                loading={loading}
+                totalJobs={jobs.length}
+                filteredCount={filtered.length}
+                searchInput={searchInput}
+                onSearchInputChange={setSearchInput}
+                sortPreset={sortPreset}
+                onSortPresetChange={handleSortPresetChange}
+                scraperCompanies={scraperCompanies}
+                scraperCompaniesLoading={scraperCompaniesLoading}
+                activeCompany={activeCompany}
+                careersUrlFor={careersUrlFor}
+                onCompanyFilterClick={toggleCompanyFilter}
+              />
 
-            <KpiCards
-              currentlyOpen={jobs.length}
-              inViewCount={filtered.length}
-              newThisWeek={countNewThisWeek(jobs)}
-              companiesTracked={scraperCompanies.length}
-              savedCount={saved.size}
-            />
+              <KpiSection
+                jobs={jobs}
+                total={filtered.length}
+                newThisWeek={countNewThisWeek(filtered)}
+                missingLocation={countMissingLocation(filtered)}
+                topCompanies={topCompanies(filtered, 5)}
+                activeCompany={activeCompany}
+                careersUrlFor={careersUrlFor}
+                onCompanyFilter={toggleCompanyFilter}
+              />
 
-            <TrendsChart jobs={jobs} onCompanySelect={selectCompanyFromChart} />
+              <DateRangeBar
+                range={range}
+                onRangeChange={setRange}
+                onClearRange={() => setRange({ from: null, to: null })}
+              />
 
-            <ScraperCompaniesStrip
-              companies={scraperCompanies}
-              loading={scraperCompaniesLoading}
-              activeCompany={activeCompany}
-              careersUrlFor={careersUrlFor}
-              onCompanyFilter={toggleCompanyFilter}
-            />
-
-            <FilterToolbar
-              searchInput={searchInput}
-              onSearchInputChange={setSearchInput}
-              sortPreset={sortPreset}
-              onSortPresetChange={handleSortPresetChange}
-              range={range}
-              onRangeChange={setRange}
-              onClearRange={() => setRange({ from: null, to: null })}
-            />
-
-            {activeCompany ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-muted">Filtered by</span>
-                <ActiveCompanyChip
-                  company={activeCompany}
-                  jobStub={jobStub(activeCompany, jobs)}
-                  onRemove={() => setSelectedCompanies([])}
-                />
-              </div>
-            ) : null}
-
-            <section aria-labelledby="roles-heading">
-              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                <h2
-                  id="roles-heading"
-                  className="font-display text-sm font-semibold text-foreground"
-                >
-                  Currently open
-                </h2>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs tabular-nums text-muted">
-                    {filtered.length} roles
-                  </span>
-                  <div
-                    className="flex rounded-full border border-border p-0.5"
-                    role="group"
-                    aria-label="Roles view"
-                    data-testid="roles-view-toggle"
-                  >
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      className={cn(
-                        "h-7 rounded-full px-3 text-xs",
-                        rolesView === "cards" &&
-                          "ring-1 ring-accent/50 text-accent-link",
-                      )}
-                      onClick={() => setRolesView("cards")}
-                      data-testid="roles-view-cards"
-                    >
-                      Cards
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      className={cn(
-                        "h-7 rounded-full px-3 text-xs",
-                        rolesView === "table" &&
-                          "ring-1 ring-accent/50 text-accent-link",
-                      )}
-                      onClick={() => setRolesView("table")}
-                      data-testid="roles-view-table"
-                    >
-                      Table
-                    </Button>
-                  </div>
-                </div>
-              </div>
-
-              {filtered.length === 0 ? (
-                <EmptyState
-                  title="No matching roles"
-                  description="Try adjusting search, filters, or the smart list."
-                  showClearFilters={hasActiveFilters}
-                  onClearFilters={clearAllFilters}
-                  testId="filter-empty-state"
-                />
-              ) : rolesView === "table" ? (
-                <JobsTable
-                  jobs={filtered}
-                  sortKey={sortKey}
-                  sortDir={sortDir}
-                  onSort={handleColumnSort}
-                  careersUrlFor={careersUrlFor}
-                  onCompanyFilter={toggleCompanyFilter}
-                  activeCompany={activeCompany}
-                />
-              ) : (
-                <RoleCardsList
-                  jobs={filtered}
-                  careersUrlFor={careersUrlFor}
-                  isSaved={isSaved}
-                  onToggleSaved={toggleSaved}
-                />
-              )}
-            </section>
-          </MainColumn>
-        )}
-      </AppShell>
+              <JobsTable
+                jobs={filtered}
+                sortKey={sortKey}
+                sortDir={sortDir}
+                onSort={handleColumnSort}
+                careersUrlFor={careersUrlFor}
+                onCompanyFilter={toggleCompanyFilter}
+                activeCompany={activeCompany}
+              />
+            </div>
+          )}
+        </div>
+      </div>
     </TooltipProvider>
   );
 }

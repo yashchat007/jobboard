@@ -1,3 +1,4 @@
+import { LiquidGlass } from "@/components/liquid/LiquidGlass";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CompanyFilterButton } from "@/components/CompanyFilterButton";
 import { CompanyLogo } from "@/components/CompanyLogo";
@@ -46,28 +47,34 @@ export function KpiSection({
   ];
 
   return (
-    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+    <div
+      className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+      data-testid="kpi-section"
+    >
       {kpis.map((kpi, i) => (
         <Reveal key={kpi.label} delay={i * 0.05}>
-          <Card className="h-full border-t-2 border-accent">
-            <CardHeader>
-              <CardTitle>{kpi.label}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-semibold tabular-nums text-accent-num">
-                {kpi.value}
-              </p>
-              {kpi.hint ? (
-                <p className="mt-1 font-mono text-[10px] uppercase text-muted">
-                  {kpi.hint}
+          <LiquidGlass className="h-full" contentClassName="h-full" radius={14}>
+            <Card className="h-full border-0 border-t-2 border-accent bg-transparent shadow-none">
+              <CardHeader>
+                <CardTitle>{kpi.label}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-3xl font-semibold tabular-nums text-accent-num">
+                  {kpi.value}
                 </p>
-              ) : null}
-            </CardContent>
-          </Card>
+                {kpi.hint ? (
+                  <p className="mt-1 font-mono text-[10px] uppercase text-muted">
+                    {kpi.hint}
+                  </p>
+                ) : null}
+              </CardContent>
+            </Card>
+          </LiquidGlass>
         </Reveal>
       ))}
       <Reveal delay={0.15} className="sm:col-span-2 lg:col-span-1">
-        <Card className="h-full border-t-2 border-accent">
+        <LiquidGlass className="h-full" contentClassName="h-full" radius={14}>
+          <Card className="h-full border-0 border-t-2 border-accent bg-transparent shadow-none">
           <CardHeader>
             <CardTitle>Top companies</CardTitle>
           </CardHeader>
@@ -127,7 +134,8 @@ export function KpiSection({
               })
             )}
           </CardContent>
-        </Card>
+          </Card>
+        </LiquidGlass>
       </Reveal>
     </div>
   );

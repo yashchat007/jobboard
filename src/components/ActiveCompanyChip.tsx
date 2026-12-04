@@ -15,7 +15,7 @@ export function ActiveCompanyChip({
 }: ActiveCompanyChipProps) {
   return (
     <div
-      className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent-tint px-2 py-1 text-xs"
+      className="inline-flex max-w-none shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-accent/40 bg-accent-tint px-2 py-1 text-xs"
       data-testid="active-company-chip"
     >
       <CompanyLogo job={jobStub} company={company} size={18} className="rounded-md" />
@@ -23,7 +23,7 @@ export function ActiveCompanyChip({
       <button
         type="button"
         onClick={onRemove}
-        className="pressable flex h-6 w-6 items-center justify-center rounded-full text-muted hover:bg-white/10 hover:text-foreground"
+        className="pressable flex h-6 w-6 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-foreground"
         aria-label={`Remove ${company} filter`}
       >
         <X className="h-3.5 w-3.5" />
