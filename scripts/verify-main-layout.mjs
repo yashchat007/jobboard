@@ -250,6 +250,10 @@ const focused = await page
   .evaluate((el) => el === document.activeElement);
 focused ? pass("/ focuses search") : fail("/ shortcut");
 
+await page.getByTestId("sort-control").selectOption("newest");
+await waitForPaint(page);
+pass("Sort reset to Newest for layout screenshots");
+
 let mainColumnRatio = null;
 
 for (const theme of ["dark", "light"]) {
