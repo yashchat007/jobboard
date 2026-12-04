@@ -2,7 +2,7 @@ name: Update jobs
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -37,5 +37,6 @@ jobs:
             echo "jobs.json unchanged"
           else
             git commit -m "Update jobs.json"
+            git pull --rebase origin main
             git push
           fi
