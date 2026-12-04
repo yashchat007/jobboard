@@ -1,0 +1,25 @@
+name: Watchdog
+
+on:
+  schedule:
+    - cron: "47 1-23/3 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Staleness check and optional dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          WATCHDOG_STALE_HOURS: "4"
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/scripts/watchdog_check.py" \
+            -o /tmp/watchdog_check.py
+          python3 /tmp/watchdog_check.py
