@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "sync-jobs": "cp -f jobs.json public/jobs.json",
+    "sync-jobs": "mkdir -p public && cp -f jobs.json public/jobs.json",
     "dev": "npm run sync-jobs && vite",
     "build": "npm run sync-jobs && tsc -b && vite build",
     "preview": "vite preview",
