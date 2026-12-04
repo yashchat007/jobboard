@@ -1,3 +1,5 @@
+import { LiquidGlass } from "@/components/liquid/LiquidGlass";
+
 interface KpiCardsProps {
   currentlyOpen: number;
   inViewCount: number;
@@ -16,11 +18,13 @@ function KpiCard({
   sub?: string;
 }) {
   return (
-    <div
-      className="frosted-glass kpi-card-accent flex h-[4.25rem] items-center justify-between gap-3 px-4 py-2"
-      data-testid="kpi-card"
+    <LiquidGlass
+      className="kpi-card-accent h-[4.25rem]"
+      contentClassName="flex h-full items-center justify-between gap-3 px-4 py-2"
+      radius={14}
+      strength={12}
     >
-      <div className="min-w-0">
+      <div className="min-w-0" data-testid="kpi-card">
         <p className="font-mono text-[10px] uppercase leading-tight tracking-wide text-muted">
           {label}
         </p>
@@ -33,7 +37,7 @@ function KpiCard({
       <p className="font-numeric shrink-0 text-xl font-semibold text-accent-num">
         {value}
       </p>
-    </div>
+    </LiquidGlass>
   );
 }
 

@@ -1,9 +1,43 @@
+import { LiquidGlass } from "@/components/liquid/LiquidGlass";
 import { cn } from "@/lib/utils";
 import { SMART_LISTS, type SmartListId } from "@/lib/smart-list";
 
 interface MobileSmartListNavProps {
   activeList: SmartListId;
   onListChange: (id: SmartListId) => void;
+}
+
+function MobileListPill({
+  active,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  const button = (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "pressable shrink-0 snap-start whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition-colors",
+        active
+          ? "bg-accent font-medium text-accent-on"
+          : "border border-border bg-surface text-muted",
+      )}
+    >
+      {label}
+    </button>
+  );
+
+  if (!active) return button;
+
+  return (
+    <LiquidGlass radius={999} strength={10} contentClassName="p-0">
+      {button}
+    </LiquidGlass>
+  );
 }
 
 export function MobileSmartListNav({
@@ -18,19 +52,12 @@ export function MobileSmartListNav({
         data-testid="mobile-smart-lists"
       >
         {SMART_LISTS.map((item) => (
-          <button
+          <MobileListPill
             key={item.id}
-            type="button"
+            active={activeList === item.id}
+            label={item.label}
             onClick={() => onListChange(item.id)}
-            className={cn(
-              "pressable shrink-0 snap-start whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition-colors",
-              activeList === item.id
-                ? "bg-accent text-accent-on"
-                : "border border-border bg-surface text-muted",
-            )}
-          >
-            {item.label}
-          </button>
+          />
         ))}
       </nav>
     </div>

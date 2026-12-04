@@ -1,9 +1,9 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ExternalLink, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { CompanyCareersLink } from "@/components/CompanyCareersLink";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { LiquidGlassApplyLink } from "@/components/liquid/LiquidGlassApplyLink";
 import {
   Tooltip,
   TooltipContent,
@@ -93,16 +93,7 @@ export function RoleCard({
           <Star className={cn("h-3.5 w-3.5", saved && "fill-current")} />
         </button>
         {job.link ? (
-          <Button
-            asChild
-            size="sm"
-            className="pressable h-8 shrink-0 rounded-full px-3 text-xs"
-          >
-            <a href={job.link} target="_blank" rel="noopener noreferrer">
-              Apply
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </Button>
+          <LiquidGlassApplyLink href={job.link} />
         ) : null}
       </div>
     </>

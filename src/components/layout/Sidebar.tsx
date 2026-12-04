@@ -1,4 +1,5 @@
 import { Briefcase } from "lucide-react";
+import { LiquidGlass } from "@/components/liquid/LiquidGlass";
 import { cn } from "@/lib/utils";
 import type { SmartListId } from "@/lib/smart-list";
 import { SMART_LISTS } from "@/lib/smart-list";
@@ -9,6 +10,42 @@ interface SidebarProps {
   companies?: string[];
   activeCompany: string | null;
   onCompanySelect: (company: string) => void;
+}
+
+function SmartListButton({
+  active,
+  label,
+  onClick,
+  testId,
+}: {
+  active: boolean;
+  label: string;
+  onClick: () => void;
+  testId: string;
+}) {
+  const inner = (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "pressable w-full rounded-full px-2.5 py-1.5 text-left text-sm transition-colors",
+        active
+          ? "bg-accent font-medium text-accent-on shadow-sm"
+          : "text-muted hover:bg-hover hover:text-foreground",
+      )}
+      data-testid={testId}
+    >
+      {label}
+    </button>
+  );
+
+  if (!active) return inner;
+
+  return (
+    <LiquidGlass className="w-full" radius={999} strength={10} contentClassName="p-0">
+      {inner}
+    </LiquidGlass>
+  );
 }
 
 export function Sidebar({
@@ -39,19 +76,12 @@ export function Sidebar({
         <ul className="space-y-0.5">
           {SMART_LISTS.map((item) => (
             <li key={item.id}>
-              <button
-                type="button"
+              <SmartListButton
+                active={activeList === item.id}
+                label={item.label}
                 onClick={() => onListChange(item.id)}
-                className={cn(
-                  "pressable w-full rounded-full px-2.5 py-1.5 text-left text-sm transition-colors",
-                  activeList === item.id
-                    ? "bg-accent text-accent-on font-medium shadow-sm"
-                    : "text-muted hover:bg-hover hover:text-foreground",
-                )}
-                data-testid={`smart-list-${item.id}`}
-              >
-                {item.label}
-              </button>
+                testId={`smart-list-${item.id}`}
+              />
             </li>
           ))}
         </ul>

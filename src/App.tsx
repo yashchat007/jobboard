@@ -4,14 +4,17 @@ import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { FilterToolbar } from "@/components/FilterToolbar";
 import { HeroSection } from "@/components/HeroSection";
+import { JobsTable } from "@/components/JobsTable";
 import { KpiCards } from "@/components/KpiCards";
 import { LoadingState } from "@/components/LoadingState";
 import { MobileSmartListNav } from "@/components/MobileSmartListNav";
 import { RoleCardsList } from "@/components/RoleCardsList";
 import { ScraperCompaniesStrip } from "@/components/ScraperCompaniesStrip";
+import { TrendsChart } from "@/components/TrendsChart";
 import { AppShell } from "@/components/layout/AppShell";
 import { MainColumn } from "@/components/layout/MainColumn";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useJobs } from "@/hooks/useJobs";
@@ -37,7 +40,10 @@ import {
   sortPresetToParams,
   type SortPreset,
 } from "@/lib/portal-filters";
+import { cn } from "@/lib/utils";
 import type { Job } from "@/types/job";
+
+type RolesView = "cards" | "table";
 
 function jobStub(company: string, jobs: Job[]): Job {
   return (
@@ -68,6 +74,7 @@ export default function App() {
   const [sortKey, setSortKey] = useState<SortKey>("first_seen");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [smartList, setSmartList] = useState<SmartListId>("all");
+  const [rolesView, setRolesView] = useState<RolesView>("cards");
 
   const careersByCompany = useMemo(
     () => buildCompanyCareersMap(scraperCompanies),
@@ -112,6 +119,12 @@ export default function App() {
     setSmartList("by-company");
   };
 
+  const selectCompanyFromChart = (company: string) => {
+    setSelectedCompanies([company]);
+    setSearchInput("");
+    setSmartList("by-company");
+  };
+
   const clearAllFilters = useCallback(() => {
     setSearchInput("");
     setSelectedCompanies([]);
@@ -124,6 +137,26 @@ export default function App() {
     const { key, dir } = sortPresetToParams(preset);
     setSortKey(key);
     setSortDir(dir);
+  };
+
+  const handleColumnSort = (key: SortKey) => {
+    if (key === sortKey) {
+      const nextDir = sortDir === "asc" ? "desc" : "asc";
+      setSortDir(nextDir);
+      if (key === "first_seen") {
+        setSortPreset(nextDir === "desc" ? "newest" : "oldest");
+      } else if (key === "company" && nextDir === "asc") {
+        setSortPreset("company-az");
+      }
+    } else {
+      setSortKey(key);
+      const dir: SortDir =
+        key === "first_seen" ? "desc" : key === "company" ? "asc" : "asc";
+      setSortDir(dir);
+      if (key === "first_seen" && dir === "desc") setSortPreset("newest");
+      else if (key === "first_seen" && dir === "asc") setSortPreset("oldest");
+      else if (key === "company") setSortPreset("company-az");
+    }
   };
 
   const hasActiveFilters =
@@ -176,6 +209,8 @@ export default function App() {
               savedCount={saved.size}
             />
 
+            <TrendsChart jobs={jobs} onCompanySelect={selectCompanyFromChart} />
+
             <ScraperCompaniesStrip
               companies={scraperCompanies}
               loading={scraperCompaniesLoading}
@@ -206,16 +241,51 @@ export default function App() {
             ) : null}
 
             <section aria-labelledby="roles-heading">
-              <div className="mb-2 flex items-baseline justify-between gap-2">
+              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                 <h2
                   id="roles-heading"
                   className="font-display text-sm font-semibold text-foreground"
                 >
                   Currently open
                 </h2>
-                <span className="font-mono text-xs tabular-nums text-muted">
-                  {filtered.length} roles
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs tabular-nums text-muted">
+                    {filtered.length} roles
+                  </span>
+                  <div
+                    className="flex rounded-full border border-border p-0.5"
+                    role="group"
+                    aria-label="Roles view"
+                    data-testid="roles-view-toggle"
+                  >
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className={cn(
+                        "h-7 rounded-full px-3 text-xs",
+                        rolesView === "cards" && "bg-accent text-accent-on hover:bg-accent",
+                      )}
+                      onClick={() => setRolesView("cards")}
+                      data-testid="roles-view-cards"
+                    >
+                      Cards
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className={cn(
+                        "h-7 rounded-full px-3 text-xs",
+                        rolesView === "table" && "bg-accent text-accent-on hover:bg-accent",
+                      )}
+                      onClick={() => setRolesView("table")}
+                      data-testid="roles-view-table"
+                    >
+                      Table
+                    </Button>
+                  </div>
+                </div>
               </div>
 
               {filtered.length === 0 ? (
@@ -225,6 +295,16 @@ export default function App() {
                   showClearFilters={hasActiveFilters}
                   onClearFilters={clearAllFilters}
                   testId="filter-empty-state"
+                />
+              ) : rolesView === "table" ? (
+                <JobsTable
+                  jobs={filtered}
+                  sortKey={sortKey}
+                  sortDir={sortDir}
+                  onSort={handleColumnSort}
+                  careersUrlFor={careersUrlFor}
+                  onCompanyFilter={toggleCompanyFilter}
+                  activeCompany={activeCompany}
                 />
               ) : (
                 <RoleCardsList

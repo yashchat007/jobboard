@@ -1,9 +1,9 @@
-import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { CompanyCareersLink } from "@/components/CompanyCareersLink";
 import { CompanyFilterButton } from "@/components/CompanyFilterButton";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { LiquidGlassApplyLink } from "@/components/liquid/LiquidGlassApplyLink";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn, pluralize } from "@/lib/utils";
@@ -136,21 +136,7 @@ export function JobsTable({
                         </td>
                         <td className="px-3 py-3">
                           {job.link ? (
-                            <Button
-                              asChild
-                              variant="default"
-                              size="sm"
-                              className="h-8"
-                            >
-                              <a
-                                href={job.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                Apply
-                                <ExternalLink className="h-3.5 w-3.5" />
-                              </a>
-                            </Button>
+                            <LiquidGlassApplyLink href={job.link} />
                           ) : (
                             <span className="font-mono text-xs text-muted">—</span>
                           )}
@@ -200,11 +186,7 @@ export function JobsTable({
                         </p>
                       </div>
                       {job.link ? (
-                        <Button asChild size="sm" className="h-8 shrink-0">
-                          <a href={job.link} target="_blank" rel="noopener noreferrer">
-                            Apply
-                          </a>
-                        </Button>
+                        <LiquidGlassApplyLink href={job.link} compact />
                       ) : null}
                     </div>
                     <p className="mt-2 text-xs text-muted">

@@ -9,29 +9,38 @@
 
 :root {
   color-scheme: dark;
-  /* Deep ink canvas (jobboard shell; not from dashersw demo) */
-  --base: #0b0f14;
-  /* White-alpha glass surfaces (dashersw/liquid-glass-js controls.css:9,11,129) */
-  --glass-fill: rgba(255, 255, 255, 0.1);
+  /* Live-demo triad (PALETTE.md) */
+  --triad-base: #1d2633;
+  --triad-surface: #917d88;
+  --triad-accent: #d55654;
+  --base: var(--triad-base);
+  /* Glass: white-alpha + sampled surface tint */
+  --glass-fill: rgba(255, 255, 255, 0.09);
+  --glass-fill-tinted: color-mix(
+    in srgb,
+    var(--triad-surface) 14%,
+    rgba(255, 255, 255, 0.08)
+  );
   --glass-border: rgba(255, 255, 255, 0.2);
-  --glass-hover: rgba(255, 255, 255, 0.3);
-  --panel: var(--glass-fill);
-  --surface: var(--glass-fill);
+  --glass-hover: rgba(255, 255, 255, 0.26);
+  --panel: var(--glass-fill-tinted);
+  --surface: var(--glass-fill-tinted);
   --raised: var(--glass-fill);
-  /* dashersw liquid-glass-js glass.css:50 */
-  --foreground: #ffffff;
-  /* controls.css greys #666–#222; #888 derived for AA on --base (see PALETTE.md) */
-  --muted: #888888;
+  --foreground: #f7f5f6;
+  --muted: #a8a0a6;
   --border: var(--glass-border);
-  --border-strong: var(--glass-border);
+  --border-strong: color-mix(
+    in srgb,
+    var(--triad-surface) 35%,
+    rgba(255, 255, 255, 0.18)
+  );
   --hover: var(--glass-hover);
-  /* controls.css:17,140,149 — sole UI accent */
-  --accent: #007aff;
-  --accent-hover: #0066d6;
-  --accent-link: #007aff;
-  --accent-on: #ffffff;
-  --accent-tint: rgba(0, 122, 255, 0.14);
-  --accent-tint-strong: rgba(0, 122, 255, 0.22);
+  --accent: var(--triad-accent);
+  --accent-hover: #b84543;
+  --accent-link: var(--triad-accent);
+  --accent-on: #fff8f7;
+  --accent-tint: color-mix(in srgb, var(--triad-accent) 22%, transparent);
+  --accent-tint-strong: color-mix(in srgb, var(--triad-accent) 34%, transparent);
   --frost-fallback: var(--glass-fill);
   --frost-fill: var(--glass-fill);
   --frost-shell-fallback: var(--glass-fill);
@@ -39,15 +48,13 @@
   --glass-rim: var(--glass-border);
   --glass-edge-highlight: rgba(255, 255, 255, 0.45);
   /* container.js:170 */
-  --shadow-diffuse: 0 25px 50px rgba(0, 0, 0, 0.25);
+  --shadow-diffuse: 0 22px 44px rgba(0, 0, 0, 0.16);
   --radius-card: 14px;
-  /* @liquidglassjs/core theming (glass.css defaults) */
   --glass-paper: #ffffff;
-  --glass-ink: #000000;
+  --glass-ink: #1a1218;
   --glass-backdrop: transparent;
-  /* Demo gradient colours — blobs only (styles.css:35) */
-  --blob-coral: #ff6b6b;
-  --blob-teal: #4ecdc4;
+  --blob-accent: var(--triad-accent);
+  --blob-surface: var(--triad-surface);
 }
 
 @layer base {
@@ -181,7 +188,7 @@
     height: 700px;
     left: max(6%, 0.25rem);
     top: 10%;
-    background: color-mix(in srgb, var(--blob-coral) 14%, transparent);
+    background: color-mix(in srgb, var(--blob-accent) 16%, transparent);
   }
 
   /* Filter toolbar band */
@@ -190,7 +197,7 @@
     height: 640px;
     left: 32%;
     top: 22%;
-    background: color-mix(in srgb, var(--blob-teal) 14%, transparent);
+    background: color-mix(in srgb, var(--blob-surface) 18%, transparent);
   }
 
   /* Role card grid, lower right */
@@ -201,8 +208,8 @@
     bottom: 6%;
     background: linear-gradient(
       45deg,
-      color-mix(in srgb, var(--blob-coral) 12%, transparent),
-      color-mix(in srgb, var(--blob-teal) 12%, transparent)
+      color-mix(in srgb, var(--blob-accent) 14%, transparent),
+      color-mix(in srgb, var(--blob-surface) 14%, transparent)
     );
   }
 
@@ -287,7 +294,7 @@
     height: 9rem;
     background: radial-gradient(
       ellipse 80% 70% at 50% -30%,
-      color-mix(in srgb, var(--blob-teal) 8%, transparent),
+      color-mix(in srgb, var(--blob-surface) 10%, transparent),
       transparent 70%
     );
     filter: blur(20px);
@@ -310,7 +317,41 @@
 
   .pill-control:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.45);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  /* Fixed scene sampled by @liquidglassjs/core refract layers */
+  .liquid-scene {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--base);
+    overflow: hidden;
+  }
+
+  .liquid-scene::before,
+  .liquid-scene::after {
+    content: "";
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(110px);
+  }
+
+  .liquid-scene::before {
+    width: 700px;
+    height: 700px;
+    left: 26%;
+    top: 12%;
+    background: color-mix(in srgb, var(--blob-accent) 16%, transparent);
+  }
+
+  .liquid-scene::after {
+    width: 640px;
+    height: 640px;
+    left: 42%;
+    top: 28%;
+    background: color-mix(in srgb, var(--blob-surface) 18%, transparent);
   }
 
   .kpi-card-accent {
