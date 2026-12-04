@@ -16,6 +16,7 @@ export const COMPANY_CAREERS_PAGE_URLS: Record<string, string> = {
     "https://www.amazon.jobs/en/search?base_query=intern&loc_query=India&country=IND",
   Rubrik: "https://boards.greenhouse.io/rubrik",
   "Bain & Company": "https://www.bain.com/careers/find-a-role/",
+  Microsoft: "https://apply.careers.microsoft.com/careers",
 };
 
 const SCRAPER_API_MARKERS = [
