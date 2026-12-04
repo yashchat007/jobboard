@@ -1,14 +1,20 @@
 # Job openings dashboard
 
-Interactive dashboard for **SWE intern** postings in **India**, backed by `jobs.json` and refreshed from public career boards by the **Update jobs** cron (every 6 hours). The React UI does not run the scraper itself.
+Interactive dashboard for **SWE intern** postings in **India**, backed by `jobs.json` and refreshed from public career boards by the **Update jobs** workflow. The React UI does not run the scraper itself.
 
 ## Data pipeline
 
 - `companies.json` — companies to scrape. Each entry needs `name` and `type` (`greenhouse` | `lever` | `ashby` | `workday` | `html`). ATS boards use a `slug`. Workday boards use `tenant` and `site` (optional `host`, default `{tenant}.wd1.myworkdayjobs.com`). HTML/JSON sources use a public `url` plus a `parser` (`google_af`, `amazon_json`, `oracle_hcm`, `atom`, `atlassian_table`, `phenom`).
 - `titles.json` — case-insensitive **substring** keywords. A posting is kept only if the title looks like an intern role **and** matches one of these strings.
-- `update_jobs.py` + `.github/workflows/update.yml` — fetches openings and commits `jobs.json` to `main` (every 6 hours).
+- `update_jobs.py` + `.github/workflows/update.yml` — fetches openings and commits `jobs.json` to `main`.
 
 Root `jobs.json` is the source of truth on `main`. Local dev copies it into `public/jobs.json` via `npm run dev` / `npm run build`.
+
+## Reliable trigger
+
+The primary schedule is an external **[cron-job.org](https://cron-job.org)** job that POSTs to `https://api.github.com/repos/yashchat007/jobboard/actions/workflows/update.yml/dispatches` with body `{"ref":"main"}` and headers `Authorization: Bearer <fine-grained PAT>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`. Use a fine-grained PAT scoped only to the `yashchat007/jobboard` repository with **Actions: Read and write** (metadata read-only is added automatically). Store the token only in cron-job.org—never commit it.
+
+The GitHub Actions schedule in `update.yml` (`55 17 * * *` / `55 23 * * *`, 11:25 PM and 5:25 AM IST) is a **fallback** if the external job fails. `concurrency` queues overlapping runs (`cancel-in-progress: false`) so a fallback cron does not abort an in-flight external trigger mid-commit.
 
 ## Dashboard (local)
 
