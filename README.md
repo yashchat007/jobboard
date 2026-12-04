@@ -1,12 +1,12 @@
 # Job openings dashboard
 
-Interactive dashboard for **SWE intern** postings in **India**, backed by `jobs.json` and refreshed from public career boards by the **Update jobs** cron (every 6 hours at :17 UTC). A **Watchdog** workflow (`watchdog.yml`) can re-trigger **Update jobs** if `jobs.json` is stale. The React UI does not run the scraper itself.
+Interactive dashboard for **SWE intern** postings in **India**, backed by `jobs.json` and refreshed from public career boards by the **Update jobs** cron (every 6 hours). The React UI does not run the scraper itself.
 
 ## Data pipeline
 
 - `companies.json` — companies to scrape. Each entry needs `name` and `type` (`greenhouse` | `lever` | `ashby` | `workday` | `html`). ATS boards use a `slug`. Workday boards use `tenant` and `site` (optional `host`, default `{tenant}.wd1.myworkdayjobs.com`). HTML/JSON sources use a public `url` plus a `parser` (`google_af`, `amazon_json`, `oracle_hcm`, `atom`, `atlassian_table`, `phenom`).
 - `titles.json` — case-insensitive **substring** keywords. A posting is kept only if the title looks like an intern role **and** matches one of these strings.
-- `update_jobs.py` + `.github/workflows/update.yml` — fetches openings and commits `jobs.json` to `main` (every 6 hours); `scripts/watchdog_check.py` + `watchdog.yml` cover missed cron slots.
+- `update_jobs.py` + `.github/workflows/update.yml` — fetches openings and commits `jobs.json` to `main` (every 6 hours).
 
 Root `jobs.json` is the source of truth on `main`. Local dev copies it into `public/jobs.json` via `npm run dev` / `npm run build`.
 
