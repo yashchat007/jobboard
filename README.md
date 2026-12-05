@@ -1,3 +1,3 @@
-A simple page that tracks open software internship roles at companies I care about. It refreshes a few times a day and shows what's open right now.
+A minimal job-openings dashboard that tracks software engineering openings across several companies, refreshed automatically every few hours.
 
-**Live site:** https://yashchat007.github.io/jobboard/
+Live dashboard: https://yashchat007.github.io/jobboard
